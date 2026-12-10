@@ -86,6 +86,7 @@ TwilightBreweryAddon/
 │       │               ├── CauldronHoloFormatter.java
 │       │               ├── CauldronState.java
 │       │               ├── CauldronStirManager.java
+│       │               ├── RecipeHintMatcher.java
 │       │               └── TwilightBreweryPlugin.java
 │       └── resources/
 │           ├── config.yml
