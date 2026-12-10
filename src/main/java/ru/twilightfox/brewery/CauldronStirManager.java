@@ -70,7 +70,16 @@ public final class CauldronStirManager implements Listener {
             Object cauldron = cls.getMethod("get", Block.class).invoke(null, b);
             if (cauldron == null) return false;
             Object ing = cls.getMethod("getIngredients").invoke(cauldron);
-            return ing != null && (boolean) ing.getClass().getMethod("hasRecipe").invoke(ing);
+            if (ing == null) return false;
+            for (var m : ing.getClass().getMethods()) {
+                if (m.getName().equals("hasRecipe") && m.getParameterCount() == 0) {
+                    return (boolean) m.invoke(ing);
+                }
+                if ((m.getName().equals("getCookRecipe") || m.getName().equals("getBestRecipe")) && m.getParameterCount() == 0) {
+                    return m.invoke(ing) != null;
+                }
+            }
+            return true;
         } catch (Throwable ignored) {
             return false;
         }
@@ -117,7 +126,19 @@ public final class CauldronStirManager implements Listener {
             }
             return;
         }
-        if (type != Material.STICK) return;
+        if (type != Material.STICK) {
+            if (isHeated(b) && type.isItem() && type != Material.WATER_BUCKET) {
+                ItemStack snap = hand.clone();
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (hasAllRecipeIngredients(b) || isCauldronActive(b)) {
+                        CauldronState st = getOrCreate(b);
+                        st.droppedItems.merge(CauldronHoloFormatter.prettyItemName(snap), 1, Integer::sum);
+                        updateHolo(st, hasAllRecipeIngredients(b));
+                    }
+                }, 1L);
+            }
+            return;
+        }
         e.setCancelled(true);
         Player p = e.getPlayer();
         CauldronState st = getOrCreate(b);
@@ -147,6 +168,11 @@ public final class CauldronStirManager implements Listener {
 
     private CauldronState getOrCreate(Block b) { return activeCauldrons.computeIfAbsent(key(b), k -> new CauldronState(b.getLocation())); }
     private boolean isHeated(Block b) { return HEAT.contains(b.getRelative(BlockFace.DOWN).getType()); }
+    private boolean isCauldronActive(Block b) {
+        try {
+            return Class.forName("com.dre.brewery.BCauldron").getMethod("get", Block.class).invoke(null, b) != null;
+        } catch (Throwable ignored) { return false; }
+    }
     private String key(Block b) { return b.getWorld().getName() + ":" + b.getX() + ":" + b.getY() + ":" + b.getZ(); }
     private void removeHolo(CauldronState st) { if (st.holo != null && st.holo.isValid()) st.holo.remove(); }
     public int consumeStirBonus(Location loc) {
