@@ -73,8 +73,23 @@ public final class CauldronStirManager implements Listener {
         if (e.getHand() != EquipmentSlot.HAND || e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Block b = e.getClickedBlock();
         if (b == null || b.getType() != Material.WATER_CAULDRON) return;
-        if (e.getItem() == null || e.getItem().getType() != Material.STICK) return;
+        ItemStack hand = e.getItem();
+        if (hand == null) return;
 
+        Material type = hand.getType();
+        if (type == Material.HONEY_BOTTLE || type == Material.POTION) {
+            if (!isHeated(b)) return;
+            Player p = e.getPlayer();
+            CauldronState st = getOrCreate(b);
+            if (!st.pouring) {
+                st.pouring = true;
+                p.swingMainHand();
+                animatePourJars(b, st);
+            }
+            return;
+        }
+
+        if (type != Material.STICK) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
         CauldronState st = getOrCreate(b);
@@ -83,6 +98,68 @@ public final class CauldronStirManager implements Listener {
 
         st.stirring = true;
         animateStick(p, b, st);
+    }
+
+    private void animatePourJars(Block b, CauldronState st) {
+        Location center = b.getLocation().add(0.5, 1.15, 0.5);
+        ItemDisplay jarA = b.getWorld().spawn(center.clone().add(-0.28, 0.08, 0.0), ItemDisplay.class, d -> {
+            d.setItemStack(new ItemStack(Material.HONEY_BOTTLE));
+            d.setBillboard(Display.Billboard.FIXED);
+            d.setPersistent(false);
+        });
+        ItemDisplay jarB = b.getWorld().spawn(center.clone().add(0.28, 0.08, 0.0), ItemDisplay.class, d -> {
+            d.setItemStack(new ItemStack(Material.POTION));
+            d.setBillboard(Display.Billboard.FIXED);
+            d.setPersistent(false);
+        });
+
+        new BukkitRunnable() {
+            int tick = 0;
+            final int total = 35;
+
+            @Override
+            public void run() {
+                if (tick >= total || !jarA.isValid() || !jarB.isValid() || b.getType() != Material.WATER_CAULDRON) {
+                    if (jarA.isValid()) jarA.remove();
+                    if (jarB.isValid()) jarB.remove();
+                    st.pouring = false;
+                    cancel();
+                    return;
+                }
+
+                double prog = (double) tick / total;
+                float shakeX = (float) (java.lang.Math.sin(tick * 2.3) * 0.035);
+                float shakeY = (float) (java.lang.Math.cos(tick * 2.9) * 0.04);
+                float shakeRot = (float) (java.lang.Math.sin(tick * 2.6) * 0.22);
+                float tilt = (float) java.lang.Math.min(1.0, prog * 2.5) * 1.15f + shakeRot;
+
+                jarA.setTransformation(new Transformation(
+                        new Vector3f(shakeX, shakeY, 0f),
+                        new AxisAngle4f(-tilt, 0f, 0f, 1f),
+                        new Vector3f(0.75f, 0.75f, 0.75f),
+                        new AxisAngle4f()
+                ));
+                jarB.setTransformation(new Transformation(
+                        new Vector3f(-shakeX, -shakeY, 0f),
+                        new AxisAngle4f(tilt, 0f, 0f, 1f),
+                        new Vector3f(0.75f, 0.75f, 0.75f),
+                        new AxisAngle4f()
+                ));
+
+                Location waterTop = b.getLocation().add(0.5, 0.88, 0.5);
+                b.getWorld().spawnParticle(Particle.FALLING_HONEY, waterTop.clone().add(-0.12 + shakeX, 0.22, 0), 2, 0.03, 0.02, 0.03, 0.01);
+                b.getWorld().spawnParticle(Particle.WITCH, waterTop.clone().add(0.12 - shakeX, 0.22, 0), 2, 0.04, 0.02, 0.04, 0.01);
+
+                b.getWorld().spawnParticle(Particle.BUBBLE_POP, waterTop, 6, 0.22, 0.04, 0.22, 0.02);
+                b.getWorld().spawnParticle(Particle.CLOUD, waterTop.clone().add(0, 0.06, 0), 3, 0.18, 0.03, 0.18, 0.01);
+                b.getWorld().spawnParticle(Particle.SPLASH, waterTop, 4, 0.2, 0.05, 0.2, 0.03);
+
+                if (tick % 5 == 0) {
+                    b.getWorld().playSound(waterTop, Sound.BLOCK_BREWING_STAND_BREW, 0.65f, 1.1f + (float) (prog * 0.4));
+                }
+                tick++;
+            }
+        }.runTaskTimer(plugin, 0L, 1L);
     }
 
     private void animateStick(Player p, Block b, CauldronState st) {
@@ -203,7 +280,7 @@ public final class CauldronStirManager implements Listener {
         final Location loc;
         final TextDisplay holo;
         int seconds, stirs;
-        boolean stirring;
+        boolean stirring, pouring;
         CauldronState(Location loc, TextDisplay holo) { this.loc = loc; this.holo = holo; }
     }
 }
