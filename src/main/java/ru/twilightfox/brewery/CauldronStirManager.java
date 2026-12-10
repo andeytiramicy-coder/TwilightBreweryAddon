@@ -57,6 +57,18 @@ public final class CauldronStirManager implements Listener {
                         st.seconds = brewerySec;
                         st.heatedMillis = brewerySec * 1000L;
                     }
+                    int stage = st.seconds / 50;
+                    if (hot && st.stirs < 3 && stage > st.lastPromptStage) {
+                        st.lastPromptStage = stage;
+                        st.stirWindowUntilMs = now + 15_000L;
+                        b.getWorld().playSound(b.getLocation().add(0.5, 1.0, 0.5), Sound.BLOCK_NOTE_BLOCK_PLING, 0.9f, 1.4f);
+                    }
+                    if (hot && now < st.stirWindowUntilMs && (now - st.lastAlertFxMs) >= 2000L) {
+                        st.lastAlertFxMs = now;
+                        Location fxLoc = b.getLocation().add(0.5, 0.95, 0.5);
+                        b.getWorld().playSound(fxLoc, Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.85f, 1.2f);
+                        b.getWorld().spawnParticle(Particle.FLAME, fxLoc, 6, 0.22, 0.08, 0.22, 0.01);
+                    }
                     updateHolo(st, hot);
                 }
             }
@@ -118,7 +130,12 @@ public final class CauldronStirManager implements Listener {
         CauldronState st = getOrCreate(b);
         if (st.stirring) { msg(p, "&8[&6TwilightFox&8] &eВарево уже перемешивается!"); return; }
         if (st.stirs >= 3) { msg(p, "&8[&6TwilightFox&8] &aИдеально перемешано (3/3)!"); return; }
+        if (System.currentTimeMillis() > st.stirWindowUntilMs) {
+            msg(p, "&8[&6TwilightFox&8] &cКотёл ещё не требует помешивания! Дождись сигнала над котлом.");
+            return;
+        }
 
+        st.stirWindowUntilMs = 0L;
         st.stirring = true;
         animateStick(p, b, st);
     }
@@ -279,7 +296,11 @@ public final class CauldronStirManager implements Listener {
         if (st.holo == null || !st.holo.isValid()) return;
         String t = String.format("%02d:%02d", st.seconds / 60, st.seconds % 60);
         String bar = "&a●".repeat(st.stirs) + "&8○".repeat(3 - st.stirs);
-        String raw = (hot ? "&6🔥 Кипит" : "&7❄ Нет огня") + " &8| &e⏱ " + t + "\n&7Помешивание: " + bar + " &f(" + st.stirs + "/3)";
+        long remainSec = (st.stirWindowUntilMs - System.currentTimeMillis()) / 1000L;
+        String prompt = (hot && remainSec > 0 && st.stirs < 3)
+                ? "\n&e&l⚠ ПОМЕШАЙ СЕЙЧАС! &7(" + remainSec + "с)"
+                : "";
+        String raw = (hot ? "&6🔥 Кипит" : "&7❄ Нет огня") + " &8| &e⏱ " + t + "\n&7Помешивание: " + bar + " &f(" + st.stirs + "/3)" + prompt;
         st.holo.text(LegacyComponentSerializer.legacyAmpersand().deserialize(raw));
     }
 
@@ -302,9 +323,11 @@ public final class CauldronStirManager implements Listener {
     private static final class CauldronState {
         final Location loc;
         final TextDisplay holo;
-        int seconds, stirs;
+        int seconds, stirs, lastPromptStage;
         long heatedMillis = 0L;
         long lastTickMs = System.currentTimeMillis();
+        long stirWindowUntilMs = 0L;
+        long lastAlertFxMs = 0L;
         boolean stirring, pouring;
         CauldronState(Location loc, TextDisplay holo) { this.loc = loc; this.holo = holo; }
     }
