@@ -41,7 +41,9 @@ public final class CauldronStirManager implements Listener {
                         it.remove();
                         continue;
                     }
-                    boolean ready = isHeated(b) && hasAllRecipeIngredients(b);
+                    var inCauldron = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
+                    var hint = RecipeHintMatcher.findBestMatch(plugin, inCauldron);
+                    boolean ready = isHeated(b) && (hasAllRecipeIngredients(b) || (hint != null && hint.complete()));
                     if (ready) {
                         st.seconds += 1;
                         st.heatedMillis = st.seconds * 1000L;
@@ -58,7 +60,7 @@ public final class CauldronStirManager implements Listener {
                         b.getWorld().playSound(fx, Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.85f, 1.2f);
                         b.getWorld().spawnParticle(Particle.FLAME, fx, 6, 0.22, 0.08, 0.22, 0.01);
                     }
-                    updateHolo(st, ready);
+                    updateHolo(st, ready, inCauldron, hint);
                 }
             }
         }.runTaskTimer(plugin, 20L, 20L);
@@ -97,7 +99,9 @@ public final class CauldronStirManager implements Listener {
                 if (b.getType() == Material.WATER_CAULDRON && isHeated(b)) {
                     CauldronState st = getOrCreate(b);
                     st.droppedItems.merge(CauldronHoloFormatter.prettyItemName(stack), stack.getAmount(), Integer::sum);
-                    updateHolo(st, hasAllRecipeIngredients(b));
+                    var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
+                    var hint = RecipeHintMatcher.findBestMatch(plugin, items);
+                    updateHolo(st, hasAllRecipeIngredients(b) || (hint != null && hint.complete()), items, hint);
                     cancel();
                 }
             }
@@ -133,7 +137,9 @@ public final class CauldronStirManager implements Listener {
                     if (hasAllRecipeIngredients(b) || isCauldronActive(b)) {
                         CauldronState st = getOrCreate(b);
                         st.droppedItems.merge(CauldronHoloFormatter.prettyItemName(snap), 1, Integer::sum);
-                        updateHolo(st, hasAllRecipeIngredients(b));
+                        var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
+                        var hint = RecipeHintMatcher.findBestMatch(plugin, items);
+                        updateHolo(st, hasAllRecipeIngredients(b) || (hint != null && hint.complete()), items, hint);
                     }
                 }, 1L);
             }
@@ -151,18 +157,28 @@ public final class CauldronStirManager implements Listener {
         CauldronAnimations.animateStick(plugin, p, b, st);
     }
 
-    private void updateHolo(CauldronState st, boolean brewing) {
+    private void updateHolo(CauldronState st, boolean brewing, Map<String, Integer> items, RecipeHintMatcher.HintResult hint) {
         Block b = st.loc.getBlock();
         if (st.holo == null || !st.holo.isValid()) {
-            st.holo = b.getWorld().spawn(b.getLocation().add(0.5, 1.65, 0.5), TextDisplay.class, td -> {
+            st.holo = b.getWorld().spawn(b.getLocation().add(0.5, 1.75, 0.5), TextDisplay.class, td -> {
                 td.setBillboard(Display.Billboard.CENTER);
                 td.setPersistent(false);
                 td.setShadowed(true);
             });
         }
-        String status = brewing ? "&a🔥 Варится: &f" + st.seconds + "с" : "&e⏳ Ожидание всех ингредиентов/огня";
-        String itemsLine = CauldronHoloFormatter.formatIngredientsLine(b, st.droppedItems);
-        String text = "&6⚗ Котёл пивовара &8| &bПомешивания: &f" + st.stirs + "/3\n" + itemsLine + "\n" + status;
+        String itemsLine = CauldronHoloFormatter.formatIngredientsLine(items);
+        String hintLine;
+        if (hint == null) {
+            hintLine = "&7Добавьте ингредиенты по рецепту";
+        } else if (!hint.complete()) {
+            hintLine = "&eДля «&6" + hint.drinkName() + "&e» не хватает: &c" + String.join("&7, &c", hint.missing());
+        } else if (brewing) {
+            int left = Math.max(0, hint.cookSeconds() - st.seconds);
+            hintLine = "&a🔥 Варится «&f" + hint.drinkName() + "&a»: &f" + st.seconds + "с &7(осталось ~" + left + "с)";
+        } else {
+            hintLine = "&c🔥 Разведите огонь под котлом для «&6" + hint.drinkName() + "&c»!";
+        }
+        String text = "&6⚗ Котёл пивовара &8| &bПомешивания: &f" + st.stirs + "/3\n" + itemsLine + "\n" + hintLine;
         st.holo.text(LegacyComponentSerializer.legacyAmpersand().deserialize(text));
     }
 

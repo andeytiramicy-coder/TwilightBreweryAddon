@@ -29,12 +29,21 @@ public final class CauldronHoloFormatter {
             Map.entry(Material.DARK_OAK_LOG, "Тёмный дуб"), Map.entry(Material.GOLDEN_CARROT, "Золотая морковь")
     );
 
+    private static final Map<String, String> CUSTOM_RU = Map.of(
+            "moon_berry", "Лунная ягода",
+            "ember_root", "Огненный корень",
+            "silver_leaf", "Серебряный лист"
+    );
+
     private CauldronHoloFormatter() {}
 
-    public static String formatIngredientsLine(Block b, Map<String, Integer> fallbackItems) {
+    public static Map<String, Integer> collectCauldronItems(Block b, Map<String, Integer> fallback) {
         Map<String, Integer> items = readFromBrewery(b);
-        if (items.isEmpty() && fallbackItems != null) items = fallbackItems;
-        if (items.isEmpty()) return "&7В котле: &8пусто";
+        return (!items.isEmpty() || fallback == null) ? items : fallback;
+    }
+
+    public static String formatIngredientsLine(Map<String, Integer> items) {
+        if (items == null || items.isEmpty()) return "&7В котле: &8пусто";
         List<String> parts = new ArrayList<>();
         for (var entry : items.entrySet()) {
             parts.add("&e" + entry.getKey() + " &fx" + entry.getValue());
@@ -51,6 +60,13 @@ public final class CauldronHoloFormatter {
         return RU_NAMES.getOrDefault(stack.getType(), stack.getType().name().toLowerCase(Locale.ROOT).replace('_', ' '));
     }
 
+    public static String prettySpecName(String spec) {
+        String clean = spec.contains(":") ? spec.substring(spec.lastIndexOf(':') + 1) : spec;
+        if (CUSTOM_RU.containsKey(clean.toLowerCase(Locale.ROOT))) return CUSTOM_RU.get(clean.toLowerCase(Locale.ROOT));
+        Material mat = Material.matchMaterial(clean);
+        return mat != null ? RU_NAMES.getOrDefault(mat, clean) : clean;
+    }
+
     private static Map<String, Integer> readFromBrewery(Block b) {
         Map<String, Integer> out = new LinkedHashMap<>();
         try {
@@ -61,13 +77,9 @@ public final class CauldronHoloFormatter {
             if (ingObj == null) return out;
             for (Field f : ingObj.getClass().getDeclaredFields()) {
                 f.setAccessible(true);
-                Object val = f.get(ingObj);
-                if (val instanceof Collection<?> col) {
+                if (f.get(ingObj) instanceof Collection<?> col) {
                     for (Object item : col) {
-                        if (item == null) continue;
-                        int amt = getInt(item, "getAmount", 1);
-                        String label = resolveIngredientLabel(item);
-                        out.merge(label, amt, Integer::sum);
+                        if (item != null) out.merge(resolveLabel(item), getInt(item, "getAmount", 1), Integer::sum);
                     }
                     if (!out.isEmpty()) break;
                 }
@@ -76,25 +88,19 @@ public final class CauldronHoloFormatter {
         return out;
     }
 
-    private static String resolveIngredientLabel(Object item) {
+    private static String resolveLabel(Object item) {
         try {
-            Method mMat = item.getClass().getMethod("getMaterial");
-            Object mat = mMat.invoke(item);
+            Object mat = item.getClass().getMethod("getMaterial").invoke(item);
             if (mat instanceof Material m) return RU_NAMES.getOrDefault(m, m.name().toLowerCase(Locale.ROOT));
         } catch (Throwable ignored) {}
         try {
-            Method mId = item.getClass().getMethod("getItemId");
-            Object id = mId.invoke(item);
-            if (id != null) return String.valueOf(id);
+            Object id = item.getClass().getMethod("getItemId").invoke(item);
+            if (id != null) return prettySpecName(String.valueOf(id));
         } catch (Throwable ignored) {}
         return item.getClass().getSimpleName();
     }
 
     private static int getInt(Object obj, String method, int def) {
-        try {
-            return (int) obj.getClass().getMethod(method).invoke(obj);
-        } catch (Throwable ignored) {
-            return def;
-        }
+        try { return (int) obj.getClass().getMethod(method).invoke(obj); } catch (Throwable ignored) { return def; }
     }
 }
