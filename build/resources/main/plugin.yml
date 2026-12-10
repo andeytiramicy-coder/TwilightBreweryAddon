@@ -10,7 +10,7 @@ description: Аддон BreweryX с интерактивной мини-игро
 commands:
   twbrew:
     description: Управление аддоном TwilightBreweryAddon
-    usage: /twbrew <reload|play>
+    usage: /twbrew <reload|play|kit>
     permission: twilightbrewery.admin
 
 permissions:
