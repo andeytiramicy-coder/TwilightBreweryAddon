@@ -82,6 +82,12 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
             return true;
         }
 
+        if (args[0].equalsIgnoreCase("book") && sender instanceof Player player) {
+            player.getInventory().addItem(BrewBookFactory.createRecipeBook(this));
+            player.sendMessage(Component.text("Выдана книга рецептов Пивовара!", NamedTextColor.GOLD));
+            return true;
+        }
+
         if (args[0].equalsIgnoreCase("kit") && sender instanceof Player player) {
             if (!sender.hasPermission("twilightbrewery.admin")) {
                 sender.sendMessage(Component.text("Нет прав на выполнение команды.", NamedTextColor.RED));
@@ -91,7 +97,7 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
             return true;
         }
 
-        sender.sendMessage(Component.text("Использование: /twbrew <reload|play|kit>", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("Использование: /twbrew <reload|play|kit|book>", NamedTextColor.YELLOW));
         return true;
     }
 
@@ -104,13 +110,14 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
         }
 
         player.getInventory().addItem(
+                BrewBookFactory.createRecipeBook(this),
                 new ItemStack(Material.CAULDRON),
                 new ItemStack(Material.WATER_BUCKET),
                 new ItemStack(Material.CAMPFIRE),
                 new ItemStack(Material.MAGMA_BLOCK),
                 new ItemStack(Material.FLINT_AND_STEEL),
                 spoon,
-                new ItemStack(Material.HONEY_BOTTLE),
+                new ItemStack(Material.HONEY_BOTTLE, 4),
                 new ItemStack(Material.POTION),
                 new ItemStack(Material.CLOCK),
                 new ItemStack(Material.GLASS_BOTTLE, 16),
@@ -125,14 +132,14 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "brew create Огненный виски Лиса 10 " + pName);
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "brew create Туманный сидр 10 " + pName);
 
-        player.sendMessage(Component.text("Выдан полный тестовый набор пивовара и 3 напитка (10★)!", NamedTextColor.GREEN));
+        player.sendMessage(Component.text("Выдан полный тестовый набор пивовара, книга рецептов и 3 напитка (10★)!", NamedTextColor.GREEN));
     }
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
-            return List.of("reload", "play", "kit");
+            return List.of("reload", "play", "kit", "book");
         }
         return List.of();
     }
