@@ -12,6 +12,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 import java.util.*;
@@ -85,7 +86,11 @@ public final class CauldronStirManager implements Listener {
     }
 
     private void animateStick(Player p, Block b, CauldronState st) {
-        Location center = b.getLocation().add(0.5, 0.75, 0.5);
+        Location center = b.getLocation().add(0.5, 0.78, 0.5);
+        Location anchor = p.getLocation().clone();
+        Vector dir = center.toVector().subtract(p.getEyeLocation().toVector());
+        float baseYaw = (float) java.lang.Math.toDegrees(java.lang.Math.atan2(-dir.getX(), dir.getZ()));
+
         ItemDisplay stick = b.getWorld().spawn(center, ItemDisplay.class, d -> {
             d.setItemStack(new ItemStack(Material.STICK));
             d.setBillboard(Display.Billboard.FIXED);
@@ -96,31 +101,54 @@ public final class CauldronStirManager implements Listener {
             int tick = 0;
             @Override
             public void run() {
-                if (tick >= 50 || !stick.isValid() || b.getType() != Material.WATER_CAULDRON) {
+                if (tick >= 50 || !p.isOnline() || !stick.isValid() || b.getType() != Material.WATER_CAULDRON) {
                     if (stick.isValid()) stick.remove();
                     st.stirring = false;
-                    if (tick >= 50) {
+                    if (p.isOnline()) p.sendActionBar(LegacyComponentSerializer.legacyAmpersand().deserialize(""));
+                    if (tick >= 50 && p.isOnline()) {
                         st.stirs++;
-                        b.getWorld().playSound(center, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.3f);
-                        msg(p, "&8[&6TwilightFox&8] &aВы помешали варево &f(" + st.stirs + "/3)&a!");
+                        b.getWorld().playSound(center, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.5f);
+                        b.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, center.clone().add(0, 0.35, 0), 18, 0.25, 0.2, 0.25, 0.08);
+                        msg(p, "&8[&6TwilightFox&8] &aВы мастерски перемешали варево &f(" + st.stirs + "/3)&a!");
                         updateHolo(st, isHeated(b));
                     }
                     cancel();
                     return;
                 }
-                double a = tick * 0.35;
-                float ox = (float) (java.lang.Math.cos(a) * 0.16), oz = (float) (java.lang.Math.sin(a) * 0.16);
+
+                double prog = tick / 50.0;
+                double eased = prog * prog * (3.0 - 2.0 * prog);
+                double ang = eased * java.lang.Math.PI * 6.0;
+                double rad = 0.14 + 0.05 * java.lang.Math.sin(prog * java.lang.Math.PI);
+                float ox = (float) (java.lang.Math.cos(ang) * rad);
+                float oz = (float) (java.lang.Math.sin(ang) * rad);
+
                 stick.setTransformation(new Transformation(
-                        new Vector3f(ox, 0.12f, oz), new AxisAngle4f((float) a, 0f, 1f, 0f),
-                        new Vector3f(0.85f, 0.85f, 0.85f), new AxisAngle4f(0.6f, 1f, 0f, 0f)
+                        new Vector3f(ox, 0.14f, oz),
+                        new AxisAngle4f((float) ang, 0f, 1f, 0f),
+                        new Vector3f(0.95f, 0.95f, 0.95f),
+                        new AxisAngle4f((float) (0.55 + 0.15 * java.lang.Math.sin(ang)), 1f, 0f, 0f)
                 ));
-                if (tick % 10 == 0) {
+
+                Location pose = anchor.clone();
+                pose.setYaw(baseYaw + (float) (java.lang.Math.sin(ang) * 7.5));
+                pose.setPitch(38.0f + (float) (java.lang.Math.cos(ang) * 4.5));
+                p.teleport(pose);
+
+                if (tick % 4 == 0) {
                     p.swingMainHand();
-                    b.getWorld().playSound(center, Sound.ENTITY_GENERIC_SWIM, 0.5f, 1.2f);
+                    b.getWorld().playSound(center, Sound.ENTITY_GENERIC_SWIM, 0.45f, 1.15f + (float) (prog * 0.35));
                 }
-                Location pl = center.clone().add(ox * 1.4, 0.15, oz * 1.4);
-                b.getWorld().spawnParticle(Particle.BUBBLE_POP, pl, 3, 0.05, 0.05, 0.05, 0.01);
-                b.getWorld().spawnParticle(Particle.SPLASH, pl, 2, 0.05, 0.05, 0.05, 0.02);
+
+                Location pl = center.clone().add(ox * 1.45, 0.16, oz * 1.45);
+                b.getWorld().spawnParticle(Particle.BUBBLE_POP, pl, 3, 0.04, 0.04, 0.04, 0.01);
+                b.getWorld().spawnParticle(Particle.SPLASH, pl, 2, 0.04, 0.04, 0.04, 0.02);
+                if (tick % 3 == 0) b.getWorld().spawnParticle(Particle.WITCH, pl.clone().add(0, 0.1, 0), 1, 0.08, 0.08, 0.08, 0.01);
+                if (tick % 5 == 0) b.getWorld().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, center.clone().add(0, 0.3, 0), 1, 0.1, 0.05, 0.1, 0.01);
+
+                int filled = (int) java.lang.Math.round(prog * 10);
+                String bar = "&a" + "█".repeat(filled) + "&8" + "░".repeat(10 - filled);
+                p.sendActionBar(LegacyComponentSerializer.legacyAmpersand().deserialize("&d⚗ Помешивание: &8[" + bar + "&8] &f" + (int) (prog * 100) + "%"));
                 tick++;
             }
         }.runTaskTimer(plugin, 0L, 1L);
