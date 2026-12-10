@@ -87,13 +87,10 @@ public final class BrewMinigameListener implements Listener {
 
             int updated = Math.max(1, Math.min(10, brew.getQuality() + totalBonus));
             brew.setQuality(updated);
-            try {
-                ItemStack recreated = brew.create(player);
-                if (recreated != null) {
-                    target.setItemMeta(recreated.getItemMeta());
-                    target.setType(recreated.getType());
-                }
-            } catch (Exception ignored) {
+            ItemStack recreated = recreateBrewItem(brew, player);
+            if (recreated != null) {
+                target.setItemMeta(recreated.getItemMeta());
+                target.setType(recreated.getType());
             }
 
             if (totalBonus > 0) {
@@ -103,6 +100,20 @@ public final class BrewMinigameListener implements Listener {
                 ));
             }
         }, 1L);
+    }
+
+    private ItemStack recreateBrewItem(Brew brew, Player player) {
+        try {
+            var m = brew.getClass().getMethod("createItem", Player.class);
+            if (m.invoke(brew, player) instanceof ItemStack stack) return stack;
+        } catch (Exception ignored) {
+        }
+        try {
+            var m = brew.getClass().getMethod("create");
+            if (m.invoke(brew) instanceof ItemStack stack) return stack;
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     private ItemStack findRecentBrew(Player player) {
