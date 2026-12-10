@@ -8,6 +8,11 @@
 TwilightBreweryAddon/
 ├── src/
 │   └── main/
+│       ├── java/
+│       │   └── ru/
+│       │       └── twilightfox/
+│       │           └── brewery/
+│       │               └── TwilightBreweryPlugin.java
 │       └── resources/
 │           ├── config.yml
 │           └── plugin.yml
