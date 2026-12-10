@@ -46,44 +46,39 @@ public final class CauldronStirManager implements Listener {
                         continue;
                     }
                     boolean hot = isHeated(b);
-                    long elapsedMs = now - st.lastTickMs;
-                    st.lastTickMs = now;
-                    if (hot) {
-                        st.heatedMillis += elapsedMs;
-                        st.seconds = (int) (st.heatedMillis / 1000L);
-                    }
-                    int brewerySec = readBreweryCauldronSeconds(b);
-                    if (brewerySec >= 0) {
-                        st.seconds = brewerySec;
-                        st.heatedMillis = brewerySec * 1000L;
+                    boolean readyToBrew = hot && hasAllRecipeIngredients(b);
+                    if (readyToBrew) {
+                        st.seconds += 1;
+                        st.heatedMillis = st.seconds * 1000L;
                     }
                     int stage = st.seconds / 50;
-                    if (hot && st.stirs < 3 && stage > st.lastPromptStage) {
+                    if (readyToBrew && st.stirs < 3 && stage > st.lastPromptStage) {
                         st.lastPromptStage = stage;
                         st.stirWindowUntilMs = now + 15_000L;
                         b.getWorld().playSound(b.getLocation().add(0.5, 1.0, 0.5), Sound.BLOCK_NOTE_BLOCK_PLING, 0.9f, 1.4f);
                     }
-                    if (hot && now < st.stirWindowUntilMs && (now - st.lastAlertFxMs) >= 2000L) {
+                    if (readyToBrew && now < st.stirWindowUntilMs && (now - st.lastAlertFxMs) >= 2000L) {
                         st.lastAlertFxMs = now;
                         Location fxLoc = b.getLocation().add(0.5, 0.95, 0.5);
                         b.getWorld().playSound(fxLoc, Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.85f, 1.2f);
                         b.getWorld().spawnParticle(Particle.FLAME, fxLoc, 6, 0.22, 0.08, 0.22, 0.01);
                     }
-                    updateHolo(st, hot);
+                    updateHolo(st, readyToBrew);
                 }
             }
-        }.runTaskTimer(plugin, 10L, 10L);
+        }.runTaskTimer(plugin, 20L, 20L);
     }
 
-    private int readBreweryCauldronSeconds(Block b) {
+    private boolean hasAllRecipeIngredients(Block b) {
         try {
             Class<?> cls = Class.forName("com.dre.brewery.BCauldron");
             Object cauldron = cls.getMethod("get", Block.class).invoke(null, b);
-            if (cauldron == null) return -1;
-            int state = (int) cls.getMethod("getState").invoke(cauldron);
-            return state * 60;
+            if (cauldron == null) return false;
+            Object ingredients = cls.getMethod("getIngredients").invoke(cauldron);
+            if (ingredients == null) return false;
+            return (boolean) ingredients.getClass().getMethod("hasRecipe").invoke(ingredients);
         } catch (Throwable ignored) {
-            return -1;
+            return false;
         }
     }
 
