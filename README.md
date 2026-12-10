@@ -43,6 +43,21 @@ TwilightBreweryAddon/
 │   │       └── plugin.yml
 │   └── tmp/
 │       ├── compileJava/
+│       │   ├── compileTransaction/
+│       │   │   ├── backup-dir/
+│       │   │   └── stash-dir/
+│       │   │       ├── BrewMinigameListener.class.uniqueId6
+│       │   │       ├── BrewMinigameManager$MinigameHolder.class.uniqueId2
+│       │   │       ├── BrewMinigameManager$Session.class.uniqueId9
+│       │   │       ├── BrewMinigameManager.class.uniqueId7
+│       │   │       ├── CauldronStirManager$1.class.uniqueId5
+│       │   │       ├── CauldronStirManager$2.class.uniqueId4
+│       │   │       ├── CauldronStirManager$3.class.uniqueId10
+│       │   │       ├── CauldronStirManager$CauldronState.class.uniqueId1
+│       │   │       ├── CauldronStirManager.class.uniqueId8
+│       │   │       ├── CustomDrinkRegistry$DrinkConfig.class.uniqueId0
+│       │   │       ├── CustomDrinkRegistry.class.uniqueId11
+│       │   │       └── TwilightBreweryPlugin.class.uniqueId3
 │       │   └── previous-compilation-data.bin
 │       └── jar/
 │           └── MANIFEST.MF
