@@ -80,6 +80,8 @@ TwilightBreweryAddon/
 │       │               ├── recipes/
 │       │               │   └── CustomDrinkRegistry.java
 │       │               ├── BrewBookFactory.java
+│       │               ├── CauldronAnimations.java
+│       │               ├── CauldronHoloFormatter.java
 │       │               ├── CauldronStirManager.java
 │       │               └── TwilightBreweryPlugin.java
 │       └── resources/
