@@ -1,5 +1,9 @@
 package ru.twilightfox.brewery.minigame;
 
+import com.dre.brewery.Brew;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -12,6 +16,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import ru.twilightfox.brewery.TwilightBreweryPlugin;
 
 public final class BrewMinigameListener implements Listener {
@@ -45,6 +50,72 @@ public final class BrewMinigameListener implements Listener {
             event.setCancelled(true);
             manager.startSession(player, block.getLocation());
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCauldronBottleFill(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+        Block block = event.getClickedBlock();
+        if (block == null || block.getType() != Material.WATER_CAULDRON) {
+            return;
+        }
+        ItemStack hand = event.getItem();
+        if (hand == null || hand.getType() != Material.GLASS_BOTTLE) {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        var cauldronLoc = block.getLocation();
+
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline()) return;
+
+            int stirBonus = plugin.getStirManager() != null
+                    ? plugin.getStirManager().consumeStirBonus(cauldronLoc)
+                    : 0;
+            int miniBonus = manager.consumeQualityBonus(cauldronLoc);
+            int totalBonus = stirBonus + miniBonus;
+            if (totalBonus == 0) return;
+
+            ItemStack target = findRecentBrew(player);
+            if (target == null) return;
+
+            Brew brew = Brew.get(target);
+            if (brew == null) return;
+
+            int updated = Math.max(1, Math.min(10, brew.getQuality() + totalBonus));
+            brew.setQuality(updated);
+            try {
+                ItemStack recreated = brew.create(player);
+                if (recreated != null) {
+                    target.setItemMeta(recreated.getItemMeta());
+                    target.setType(recreated.getType());
+                }
+            } catch (Exception ignored) {
+            }
+
+            if (totalBonus > 0) {
+                player.sendMessage(Component.text(
+                        "Помешивание улучшило напиток (+" + totalBonus + "★, итого " + updated + "/10★)!",
+                        NamedTextColor.GOLD
+                ));
+            }
+        }, 1L);
+    }
+
+    private ItemStack findRecentBrew(Player player) {
+        ItemStack main = player.getInventory().getItemInMainHand();
+        if (main != null && !main.getType().isAir() && Brew.get(main) != null) {
+            return main;
+        }
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item != null && !item.getType().isAir() && Brew.get(item) != null) {
+                return item;
+            }
+        }
+        return null;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
