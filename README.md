@@ -21,6 +21,7 @@ TwilightBreweryAddon/
 │   │                       ├── recipes/
 │   │                       │   ├── CustomDrinkRegistry$DrinkConfig.class
 │   │                       │   └── CustomDrinkRegistry.class
+│   │                       ├── BrewBookFactory.class
 │   │                       ├── CauldronStirManager$1.class
 │   │                       ├── CauldronStirManager$2.class
 │   │                       ├── CauldronStirManager$3.class
