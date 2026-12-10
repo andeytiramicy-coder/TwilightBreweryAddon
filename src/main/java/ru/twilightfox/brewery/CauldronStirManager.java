@@ -149,6 +149,14 @@ public final class CauldronStirManager implements Listener {
     private boolean isHeated(Block b) { return HEAT.contains(b.getRelative(BlockFace.DOWN).getType()); }
     private String key(Block b) { return b.getWorld().getName() + ":" + b.getX() + ":" + b.getY() + ":" + b.getZ(); }
     private void removeHolo(CauldronState st) { if (st.holo != null && st.holo.isValid()) st.holo.remove(); }
+    public int consumeStirBonus(Location loc) {
+        if (loc == null) return 0;
+        CauldronState st = activeCauldrons.remove(key(loc.getBlock()));
+        if (st == null) return 0;
+        removeHolo(st);
+        return st.stirs;
+    }
+
     public void cleanup() { activeCauldrons.values().forEach(this::removeHolo); activeCauldrons.clear(); }
     private void msg(Player p, String s) { p.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(s)); }
 }
