@@ -10,6 +10,23 @@ TwilightBreweryAddon/
 │   ├── classes/
 │   │   └── java/
 │   │       └── main/
+│   │           └── ru/
+│   │               └── twilightfox/
+│   │                   └── brewery/
+│   │                       ├── minigame/
+│   │                       │   ├── BrewMinigameListener.class
+│   │                       │   ├── BrewMinigameManager$MinigameHolder.class
+│   │                       │   ├── BrewMinigameManager$Session.class
+│   │                       │   └── BrewMinigameManager.class
+│   │                       ├── recipes/
+│   │                       │   ├── CustomDrinkRegistry$DrinkConfig.class
+│   │                       │   └── CustomDrinkRegistry.class
+│   │                       ├── CauldronStirManager$1.class
+│   │                       ├── CauldronStirManager$2.class
+│   │                       ├── CauldronStirManager$3.class
+│   │                       ├── CauldronStirManager$CauldronState.class
+│   │                       ├── CauldronStirManager.class
+│   │                       └── TwilightBreweryPlugin.class
 │   ├── generated/
 │   │   └── sources/
 │   │       ├── annotationProcessor/
@@ -26,6 +43,7 @@ TwilightBreweryAddon/
 │   │       └── plugin.yml
 │   └── tmp/
 │       ├── compileJava/
+│       │   └── previous-compilation-data.bin
 │       └── jar/
 │           └── MANIFEST.MF
 ├── ready_plugins/
