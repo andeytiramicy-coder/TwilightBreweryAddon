@@ -38,6 +38,7 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
         var pm = Bukkit.getPluginManager();
         pm.registerEvents(new BrewMinigameListener(this, minigameManager), this);
         pm.registerEvents(stirManager, this);
+        pm.registerEvents(new DrinkConsumeListener(this), this);
 
         var cmd = Objects.requireNonNull(getCommand("twbrew"));
         cmd.setExecutor(this);
@@ -88,6 +89,22 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
             return true;
         }
 
+        if (args[0].equalsIgnoreCase("give") && sender instanceof Player player) {
+            if (!sender.hasPermission("twilightbrewery.admin")) {
+                sender.sendMessage(Component.text("Нет прав на выполнение команды.", NamedTextColor.RED));
+                return true;
+            }
+            String id = args.length > 1 ? args[1] : "";
+            ItemStack drink = DrinkItemFactory.createDrinkItem(this, id);
+            if (drink == null) {
+                sender.sendMessage(Component.text("Неизвестный напиток! Используй Tab для выбора.", NamedTextColor.RED));
+                return true;
+            }
+            player.getInventory().addItem(drink);
+            player.sendMessage(Component.text("Выдан напиток: " + id, NamedTextColor.GREEN));
+            return true;
+        }
+
         if (args[0].equalsIgnoreCase("kit") && sender instanceof Player player) {
             if (!sender.hasPermission("twilightbrewery.admin")) {
                 sender.sendMessage(Component.text("Нет прав на выполнение команды.", NamedTextColor.RED));
@@ -97,7 +114,7 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
             return true;
         }
 
-        sender.sendMessage(Component.text("Использование: /twbrew <reload|play|kit|book>", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("Использование: /twbrew <reload|play|kit|book|give>", NamedTextColor.YELLOW));
         return true;
     }
 
@@ -139,7 +156,11 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
-            return List.of("reload", "play", "kit", "book");
+            return List.of("reload", "play", "kit", "book", "give");
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
+            var sec = getConfig().getConfigurationSection("custom-drinks");
+            return sec != null ? List.copyOf(sec.getKeys(false)) : List.of();
         }
         return List.of();
     }
