@@ -118,7 +118,27 @@ public final class CauldronStirManager implements Listener {
         Material type = hand.getType();
         if (type == Material.GLASS_BOTTLE) {
             CauldronState st = activeCauldrons.get(key(b));
-            if (st != null) st.droppedItems.clear();
+            if (st != null) {
+                var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
+                var hint = RecipeHintMatcher.findBestMatch(plugin, items);
+                if (hint != null && hint.complete() && st.seconds >= hint.cookSeconds()) {
+                    e.setCancelled(true);
+                    ItemStack drink = DrinkItemFactory.createDrinkItem(plugin, hint.drinkId());
+                    if (drink != null) {
+                        hand.setAmount(hand.getAmount() - 1);
+                        e.getPlayer().getInventory().addItem(drink);
+                        b.getWorld().playSound(b.getLocation().add(0.5, 0.8, 0.5), Sound.ITEM_BOTTLE_FILL, 1.0f, 1.1f);
+                        msg(e.getPlayer(), "&8[&6TwilightFox&8] &aВы разлили: &6" + hint.drinkName());
+                    }
+                    st.droppedItems.clear();
+                    st.seconds = 0;
+                    st.stirs = 0;
+                    removeHolo(st);
+                    activeCauldrons.remove(key(b));
+                    return;
+                }
+                st.droppedItems.clear();
+            }
             return;
         }
         if ((type == Material.HONEY_BOTTLE || type == Material.POTION) && isHeated(b)) {

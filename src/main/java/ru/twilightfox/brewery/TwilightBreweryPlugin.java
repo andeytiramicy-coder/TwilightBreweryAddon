@@ -146,12 +146,12 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
                 new ItemStack(Material.BLAZE_POWDER, 8)
         );
 
-        String pName = player.getName();
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "brew create Сумеречный нектар 10 " + pName);
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "brew create Огненный виски Лиса 10 " + pName);
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "brew create Туманный сидр 10 " + pName);
+        for (String id : List.of("twilight_nectar", "fox_fire_whiskey", "mist_cider")) {
+            ItemStack drink = DrinkItemFactory.createDrinkItem(this, id);
+            if (drink != null) player.getInventory().addItem(drink);
+        }
 
-        player.sendMessage(Component.text("Выдан полный тестовый набор пивовара, книга рецептов и 3 напитка (10★)!", NamedTextColor.GREEN));
+        player.sendMessage(Component.text("Выдан полный тестовый набор пивовара, книга рецептов и 3 напитка!", NamedTextColor.GREEN));
     }
 
     @Override

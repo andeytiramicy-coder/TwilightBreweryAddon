@@ -5,7 +5,7 @@ import java.util.*;
 
 public final class RecipeHintMatcher {
 
-    public record HintResult(String drinkName, int cookSeconds, boolean complete, List<String> missing) {}
+    public record HintResult(String drinkId, String drinkName, int cookSeconds, boolean complete, List<String> missing) {}
 
     private RecipeHintMatcher() {}
 
@@ -41,7 +41,7 @@ public final class RecipeHintMatcher {
             int score = matched * 100 - (totalReq - matched);
             if (score > bestScore) {
                 bestScore = score;
-                best = new HintResult(name, cookSec, missing.isEmpty(), missing);
+                best = new HintResult(key, name, cookSec, missing.isEmpty(), missing);
             }
         }
         return best;
