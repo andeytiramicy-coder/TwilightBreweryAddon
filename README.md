@@ -10,18 +10,6 @@ TwilightBreweryAddon/
 │   ├── classes/
 │   │   └── java/
 │   │       └── main/
-│   │           └── ru/
-│   │               └── twilightfox/
-│   │                   └── brewery/
-│   │                       ├── minigame/
-│   │                       │   ├── BrewMinigameListener.class
-│   │                       │   ├── BrewMinigameManager$MinigameHolder.class
-│   │                       │   ├── BrewMinigameManager$Session.class
-│   │                       │   └── BrewMinigameManager.class
-│   │                       ├── recipes/
-│   │                       │   ├── CustomDrinkRegistry$DrinkConfig.class
-│   │                       │   └── CustomDrinkRegistry.class
-│   │                       └── TwilightBreweryPlugin.class
 │   ├── generated/
 │   │   └── sources/
 │   │       ├── annotationProcessor/
@@ -38,7 +26,6 @@ TwilightBreweryAddon/
 │   │       └── plugin.yml
 │   └── tmp/
 │       ├── compileJava/
-│       │   └── previous-compilation-data.bin
 │       └── jar/
 │           └── MANIFEST.MF
 ├── ready_plugins/
@@ -55,12 +42,12 @@ TwilightBreweryAddon/
 │       │               │   └── BrewMinigameManager.java
 │       │               ├── recipes/
 │       │               │   └── CustomDrinkRegistry.java
+│       │               ├── CauldronStirManager.java
 │       │               └── TwilightBreweryPlugin.java
 │       └── resources/
 │           ├── config.yml
 │           └── plugin.yml
 ├── build.gradle.kts
-├── jar_builder.py
 ├── README.md
 └── settings.gradle.kts
 ```
