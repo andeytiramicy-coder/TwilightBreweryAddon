@@ -30,6 +30,8 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        getConfig().options().copyDefaults(true);
+        saveConfig();
         this.itemsAdderEnabled = Bukkit.getPluginManager().isPluginEnabled("ItemsAdder");
         this.minigameManager = new BrewMinigameManager(this);
         this.drinkRegistry = new CustomDrinkRegistry(this);
