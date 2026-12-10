@@ -35,6 +35,7 @@ public final class CauldronStirManager implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
+                long now = System.currentTimeMillis();
                 var it = activeCauldrons.entrySet().iterator();
                 while (it.hasNext()) {
                     CauldronState st = it.next().getValue();
@@ -45,11 +46,33 @@ public final class CauldronStirManager implements Listener {
                         continue;
                     }
                     boolean hot = isHeated(b);
-                    if (hot) st.seconds++;
+                    long elapsedMs = now - st.lastTickMs;
+                    st.lastTickMs = now;
+                    if (hot) {
+                        st.heatedMillis += elapsedMs;
+                        st.seconds = (int) (st.heatedMillis / 1000L);
+                    }
+                    int brewerySec = readBreweryCauldronSeconds(b);
+                    if (brewerySec >= 0) {
+                        st.seconds = brewerySec;
+                        st.heatedMillis = brewerySec * 1000L;
+                    }
                     updateHolo(st, hot);
                 }
             }
-        }.runTaskTimer(plugin, 20L, 20L);
+        }.runTaskTimer(plugin, 10L, 10L);
+    }
+
+    private int readBreweryCauldronSeconds(Block b) {
+        try {
+            Class<?> cls = Class.forName("com.dre.brewery.BCauldron");
+            Object cauldron = cls.getMethod("get", Block.class).invoke(null, b);
+            if (cauldron == null) return -1;
+            int state = (int) cls.getMethod("getState").invoke(cauldron);
+            return state * 60;
+        } catch (Throwable ignored) {
+            return -1;
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -280,6 +303,8 @@ public final class CauldronStirManager implements Listener {
         final Location loc;
         final TextDisplay holo;
         int seconds, stirs;
+        long heatedMillis = 0L;
+        long lastTickMs = System.currentTimeMillis();
         boolean stirring, pouring;
         CauldronState(Location loc, TextDisplay holo) { this.loc = loc; this.holo = holo; }
     }
