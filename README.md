@@ -12,6 +12,9 @@ TwilightBreweryAddon/
 │       │   └── ru/
 │       │       └── twilightfox/
 │       │           └── brewery/
+│       │               ├── minigame/
+│       │               │   ├── BrewMinigameListener.java
+│       │               │   └── BrewMinigameManager.java
 │       │               └── TwilightBreweryPlugin.java
 │       └── resources/
 │           ├── config.yml
