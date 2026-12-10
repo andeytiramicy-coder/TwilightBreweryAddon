@@ -14,6 +14,7 @@ public final class RecipeHintMatcher {
         ConfigurationSection sec = plugin.getConfig().getConfigurationSection("custom-drinks");
         if (sec == null) return null;
 
+        int fastCook = plugin.getConfig().getInt("test-fast-cook-seconds", 0);
         HintResult best = null;
         int bestScore = -1;
 
@@ -21,7 +22,7 @@ public final class RecipeHintMatcher {
             ConfigurationSection sub = sec.getConfigurationSection(key);
             if (sub == null) continue;
             String name = sub.getString("name", key);
-            int cookSec = Math.max(1, sub.getInt("cooking-time", 5)) * 60;
+            int cookSec = fastCook > 0 ? fastCook : Math.max(1, sub.getInt("cooking-time", 5)) * 60;
             Map<String, Integer> req = parseReq(sub.getStringList("ingredients"));
             if (req.isEmpty()) continue;
 

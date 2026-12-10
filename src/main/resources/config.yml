@@ -1,3 +1,5 @@
+test-fast-cook-seconds: 10
+
 minigame:
   enabled: true
   gui-title: "<dark_purple>⚗ Помешивание варева</dark_purple>"
