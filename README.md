@@ -60,6 +60,7 @@ TwilightBreweryAddon/
 │           ├── config.yml
 │           └── plugin.yml
 ├── build.gradle.kts
+├── jar_builder.py
 ├── README.md
 └── settings.gradle.kts
 ```
