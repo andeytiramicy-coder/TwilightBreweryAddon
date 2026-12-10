@@ -35,26 +35,23 @@ public final class BrewBookFactory {
                 .append(Component.text("4. ПКМ палкой — мешать (до 3 раз, +★).\n", NamedTextColor.BLACK))
                 .append(Component.text("5. Shift+ПКМ — мини-игра температуры.", NamedTextColor.BLACK));
 
-        String moonBerry = ia ? "3x Лунная ягода (IA)" : "2x Светящиеся ягоды";
         Component p2 = Component.text("✦ СУМЕРЕЧНЫЙ НЕКТАР\n\n", NamedTextColor.DARK_PURPLE, TextDecoration.BOLD)
                 .append(Component.text("Ингредиенты:\n", NamedTextColor.DARK_GRAY, TextDecoration.BOLD))
-                .append(Component.text("• " + moonBerry + "\n• 1x Бутылочка мёда\n\n", NamedTextColor.BLACK))
-                .append(Component.text("Варка: 8 мин | Дист.: 1\n", NamedTextColor.DARK_BLUE))
+                .append(Component.text("• 3x Светящиеся ягоды\n• 1x Бутылочка мёда\n\n", NamedTextColor.BLACK))
+                .append(Component.text("Варка: 8 мин | Дист.: 2\n", NamedTextColor.DARK_BLUE))
                 .append(Component.text("Эффекты: Ночное зрение и Скорость.", NamedTextColor.DARK_GREEN));
 
-        String emberRoot = ia ? "2x Огненный корень (IA)" : "5x Пшеница";
         Component p3 = Component.text("✦ ОГНЕННЫЙ ВИСКИ ЛИСА\n\n", NamedTextColor.GOLD, TextDecoration.BOLD)
                 .append(Component.text("Ингредиенты:\n", NamedTextColor.DARK_GRAY, TextDecoration.BOLD))
-                .append(Component.text("• " + emberRoot + "\n• 1x Огненный порошок\n\n", NamedTextColor.BLACK))
-                .append(Component.text("Варка: 12 мин | Дист.: 2\n", NamedTextColor.DARK_BLUE))
+                .append(Component.text("• 2x Свёкла\n• 5x Пшеница\n• 1x Огненный порошок\n\n", NamedTextColor.BLACK))
+                .append(Component.text("Варка: 12 мин | Дист.: 3\n", NamedTextColor.DARK_BLUE))
                 .append(Component.text("Эффекты: Огнестойкость и Сила.", NamedTextColor.DARK_RED));
 
-        String silverLeaf = ia ? "1x Серебряный лист (IA)" : "6x Яблоко";
         Component p4 = Component.text("✦ ТУМАННЫЙ СИДР\n\n", NamedTextColor.DARK_AQUA, TextDecoration.BOLD)
                 .append(Component.text("Ингредиенты:\n", NamedTextColor.DARK_GRAY, TextDecoration.BOLD))
-                .append(Component.text("• " + silverLeaf + "\n\n", NamedTextColor.BLACK))
-                .append(Component.text("Варка: 5 мин | Дист.: 0\n", NamedTextColor.DARK_BLUE))
-                .append(Component.text("Эффекты: Регенерация и Плавное падение.", NamedTextColor.DARK_GREEN));
+                .append(Component.text("• 6x Яблоко\n• 1x Ламинария\n\n", NamedTextColor.BLACK))
+                .append(Component.text("Варка: 5 мин | Дист.: 1\n", NamedTextColor.DARK_BLUE))
+                .append(Component.text("Эффекты: Регенерация.", NamedTextColor.DARK_GREEN));
 
         meta.pages(List.of(p1, p2, p3, p4));
         book.setItemMeta(meta);

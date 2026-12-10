@@ -18,8 +18,7 @@ custom-drinks:
     distill-runs: 2
     alcohol: 28
     ingredients:
-      - "itemsadder:twilightfox:moon_berry/3"
-      - "GLOW_BERRIES/2"
+      - "GLOW_BERRIES/3"
       - "HONEY_BOTTLE/1"
     effects:
       - "NIGHT_VISION/1/120"
@@ -36,7 +35,7 @@ custom-drinks:
     distill-runs: 3
     alcohol: 45
     ingredients:
-      - "itemsadder:twilightfox:ember_root/2"
+      - "BEETROOT/2"
       - "WHEAT/5"
       - "BLAZE_POWDER/1"
     effects:
@@ -54,7 +53,7 @@ custom-drinks:
     alcohol: 16
     ingredients:
       - "APPLE/6"
-      - "itemsadder:twilightfox:silver_leaf/1"
+      - "KELP/1"
     effects:
       - "REGENERATION/1/30"
     lore:
