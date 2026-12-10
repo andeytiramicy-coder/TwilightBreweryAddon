@@ -30,6 +30,11 @@ TwilightBreweryAddon/
 │   │                       ├── CauldronStirManager$1.class
 │   │                       ├── CauldronStirManager$2.class
 │   │                       ├── CauldronStirManager.class
+│   │                       ├── DrinkConsumeListener.class
+│   │                       ├── DrinkItemFactory.class
+│   │                       ├── DrinkSpecialEffects.class
+│   │                       ├── RecipeHintMatcher$HintResult.class
+│   │                       ├── RecipeHintMatcher.class
 │   │                       └── TwilightBreweryPlugin.class
 │   ├── generated/
 │   │   └── sources/
@@ -50,20 +55,21 @@ TwilightBreweryAddon/
 │       │   ├── compileTransaction/
 │       │   │   ├── backup-dir/
 │       │   │   └── stash-dir/
-│       │   │       ├── BrewBookFactory.class.uniqueId7
-│       │   │       ├── BrewMinigameListener.class.uniqueId3
-│       │   │       ├── BrewMinigameManager$MinigameHolder.class.uniqueId10
-│       │   │       ├── BrewMinigameManager$Session.class.uniqueId5
-│       │   │       ├── BrewMinigameManager.class.uniqueId4
-│       │   │       ├── CauldronStirManager$1.class.uniqueId2
-│       │   │       ├── CauldronStirManager$2.class.uniqueId1
-│       │   │       ├── CauldronStirManager$3.class.uniqueId13
-│       │   │       ├── CauldronStirManager$4.class.uniqueId8
-│       │   │       ├── CauldronStirManager$CauldronState.class.uniqueId9
-│       │   │       ├── CauldronStirManager.class.uniqueId12
+│       │   │       ├── BrewBookFactory.class.uniqueId8
+│       │   │       ├── BrewMinigameListener.class.uniqueId4
+│       │   │       ├── BrewMinigameManager$MinigameHolder.class.uniqueId11
+│       │   │       ├── BrewMinigameManager$Session.class.uniqueId6
+│       │   │       ├── BrewMinigameManager.class.uniqueId5
+│       │   │       ├── CauldronAnimations$1.class.uniqueId9
+│       │   │       ├── CauldronAnimations$2.class.uniqueId1
+│       │   │       ├── CauldronAnimations.class.uniqueId12
+│       │   │       ├── CauldronHoloFormatter.class.uniqueId10
+│       │   │       ├── CauldronStirManager$1.class.uniqueId3
+│       │   │       ├── CauldronStirManager$2.class.uniqueId2
+│       │   │       ├── CauldronStirManager.class.uniqueId14
 │       │   │       ├── CustomDrinkRegistry$DrinkConfig.class.uniqueId0
-│       │   │       ├── CustomDrinkRegistry.class.uniqueId6
-│       │   │       └── TwilightBreweryPlugin.class.uniqueId11
+│       │   │       ├── CustomDrinkRegistry.class.uniqueId7
+│       │   │       └── TwilightBreweryPlugin.class.uniqueId13
 │       │   └── previous-compilation-data.bin
 │       └── jar/
 │           └── MANIFEST.MF
