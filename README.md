@@ -6,6 +6,12 @@
 
 ```text
 TwilightBreweryAddon/
+├── src/
+│   └── main/
+│       └── resources/
+│           ├── config.yml
+│           └── plugin.yml
 ├── build.gradle.kts
+├── README.md
 └── settings.gradle.kts
 ```
