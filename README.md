@@ -24,6 +24,7 @@ TwilightBreweryAddon/
 │   │                       ├── CauldronStirManager$1.class
 │   │                       ├── CauldronStirManager$2.class
 │   │                       ├── CauldronStirManager$3.class
+│   │                       ├── CauldronStirManager$4.class
 │   │                       ├── CauldronStirManager$CauldronState.class
 │   │                       ├── CauldronStirManager.class
 │   │                       └── TwilightBreweryPlugin.class
