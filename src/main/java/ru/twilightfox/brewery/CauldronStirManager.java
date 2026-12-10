@@ -90,6 +90,9 @@ public final class CauldronStirManager implements Listener {
         Location anchor = p.getLocation().clone();
         Vector dir = center.toVector().subtract(p.getEyeLocation().toVector());
         float baseYaw = (float) java.lang.Math.toDegrees(java.lang.Math.atan2(-dir.getX(), dir.getZ()));
+        double yawRad = java.lang.Math.toRadians(baseYaw);
+        Vector forward = new Vector(-java.lang.Math.sin(yawRad), 0, java.lang.Math.cos(yawRad)).normalize();
+        Vector right = new Vector(forward.getZ(), 0, -forward.getX()).normalize();
 
         ItemDisplay stick = b.getWorld().spawn(center, ItemDisplay.class, d -> {
             d.setItemStack(new ItemStack(Material.STICK));
@@ -97,12 +100,19 @@ public final class CauldronStirManager implements Listener {
             d.setPersistent(false);
         });
 
+        Location rightShoulder = anchor.clone().add(0, 1.38, 0).add(right.clone().multiply(0.32)).add(forward.clone().multiply(0.18));
+        Location leftShoulder = anchor.clone().add(0, 1.38, 0).add(right.clone().multiply(-0.32)).add(forward.clone().multiply(0.18));
+        BlockDisplay rightArm = spawnArm(rightShoulder);
+        BlockDisplay leftArm = spawnArm(leftShoulder);
+
         new BukkitRunnable() {
             int tick = 0;
             @Override
             public void run() {
                 if (tick >= 50 || !p.isOnline() || !stick.isValid() || b.getType() != Material.WATER_CAULDRON) {
                     if (stick.isValid()) stick.remove();
+                    if (rightArm.isValid()) rightArm.remove();
+                    if (leftArm.isValid()) leftArm.remove();
                     st.stirring = false;
                     if (p.isOnline()) p.sendActionBar(LegacyComponentSerializer.legacyAmpersand().deserialize(""));
                     if (tick >= 50 && p.isOnline()) {
@@ -130,6 +140,10 @@ public final class CauldronStirManager implements Listener {
                         new AxisAngle4f((float) (0.55 + 0.15 * java.lang.Math.sin(ang)), 1f, 0f, 0f)
                 ));
 
+                updateArm(rightArm, rightShoulder, center.clone().add(ox, 0.42, oz));
+                Location rim = center.clone().add(right.clone().multiply(-0.36)).add(forward.clone().multiply(-0.22)).add(0, 0.24 + 0.04 * java.lang.Math.sin(ang), 0);
+                updateArm(leftArm, leftShoulder, rim);
+
                 Location pose = anchor.clone();
                 pose.setYaw(baseYaw + (float) (java.lang.Math.sin(ang) * 7.5));
                 pose.setPitch(38.0f + (float) (java.lang.Math.cos(ang) * 4.5));
@@ -152,6 +166,24 @@ public final class CauldronStirManager implements Listener {
                 tick++;
             }
         }.runTaskTimer(plugin, 0L, 1L);
+    }
+
+    private BlockDisplay spawnArm(Location loc) {
+        return loc.getWorld().spawn(loc, BlockDisplay.class, d -> {
+            d.setBlock(Material.TERRACOTTA.createBlockData());
+            d.setBillboard(Display.Billboard.FIXED);
+            d.setPersistent(false);
+        });
+    }
+
+    private void updateArm(BlockDisplay arm, Location shoulder, Location hand) {
+        if (!arm.isValid()) return;
+        Vector span = hand.toVector().subtract(shoulder.toVector());
+        float len = (float) java.lang.Math.max(0.25, span.length());
+        Vector3f dir = new Vector3f((float) span.getX(), (float) span.getY(), (float) span.getZ()).normalize();
+        org.joml.Quaternionf rot = new org.joml.Quaternionf().rotationTo(new Vector3f(0f, 0f, 1f), dir);
+        Vector3f off = new Vector3f(dir).mul(len * 0.5f).add(new Vector3f(-0.09f, -0.09f, 0f).rotate(rot));
+        arm.setTransformation(new Transformation(off, rot, new Vector3f(0.18f, 0.18f, len), new org.joml.Quaternionf()));
     }
 
     public int consumeStirBonus(Location loc) {
