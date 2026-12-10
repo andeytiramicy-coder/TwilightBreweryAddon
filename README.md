@@ -47,18 +47,19 @@ TwilightBreweryAddon/
 │       │   ├── compileTransaction/
 │       │   │   ├── backup-dir/
 │       │   │   └── stash-dir/
-│       │   │       ├── BrewMinigameListener.class.uniqueId6
-│       │   │       ├── BrewMinigameManager$MinigameHolder.class.uniqueId2
-│       │   │       ├── BrewMinigameManager$Session.class.uniqueId9
-│       │   │       ├── BrewMinigameManager.class.uniqueId7
-│       │   │       ├── CauldronStirManager$1.class.uniqueId5
-│       │   │       ├── CauldronStirManager$2.class.uniqueId4
-│       │   │       ├── CauldronStirManager$3.class.uniqueId10
-│       │   │       ├── CauldronStirManager$CauldronState.class.uniqueId1
-│       │   │       ├── CauldronStirManager.class.uniqueId8
+│       │   │       ├── BrewMinigameListener.class.uniqueId3
+│       │   │       ├── BrewMinigameManager$MinigameHolder.class.uniqueId9
+│       │   │       ├── BrewMinigameManager$Session.class.uniqueId5
+│       │   │       ├── BrewMinigameManager.class.uniqueId4
+│       │   │       ├── CauldronStirManager$1.class.uniqueId2
+│       │   │       ├── CauldronStirManager$2.class.uniqueId1
+│       │   │       ├── CauldronStirManager$3.class.uniqueId12
+│       │   │       ├── CauldronStirManager$4.class.uniqueId7
+│       │   │       ├── CauldronStirManager$CauldronState.class.uniqueId8
+│       │   │       ├── CauldronStirManager.class.uniqueId11
 │       │   │       ├── CustomDrinkRegistry$DrinkConfig.class.uniqueId0
-│       │   │       ├── CustomDrinkRegistry.class.uniqueId11
-│       │   │       └── TwilightBreweryPlugin.class.uniqueId3
+│       │   │       ├── CustomDrinkRegistry.class.uniqueId6
+│       │   │       └── TwilightBreweryPlugin.class.uniqueId10
 │       │   └── previous-compilation-data.bin
 │       └── jar/
 │           └── MANIFEST.MF
@@ -76,6 +77,7 @@ TwilightBreweryAddon/
 │       │               │   └── BrewMinigameManager.java
 │       │               ├── recipes/
 │       │               │   └── CustomDrinkRegistry.java
+│       │               ├── BrewBookFactory.java
 │       │               ├── CauldronStirManager.java
 │       │               └── TwilightBreweryPlugin.java
 │       └── resources/
