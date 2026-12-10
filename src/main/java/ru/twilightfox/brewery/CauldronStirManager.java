@@ -48,17 +48,17 @@ public final class CauldronStirManager implements Listener {
                         st.seconds += 1;
                         st.heatedMillis = st.seconds * 1000L;
                     }
-                    int stage = st.seconds / 50;
+                    int stage = st.seconds / 15;
                     if (ready && st.stirs < 3 && stage > st.lastPromptStage) {
                         st.lastPromptStage = stage;
-                        st.stirWindowUntilMs = now + 15_000L;
-                        b.getWorld().playSound(b.getLocation().add(0.5, 1.0, 0.5), Sound.BLOCK_NOTE_BLOCK_PLING, 0.9f, 1.4f);
+                        st.stirWindowUntilMs = now + 3_000L;
+                        b.getWorld().playSound(b.getLocation().add(0.5, 1.0, 0.5), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
                     }
-                    if (ready && now < st.stirWindowUntilMs && (now - st.lastAlertFxMs) >= 2000L) {
+                    if (ready && now < st.stirWindowUntilMs && (now - st.lastAlertFxMs) >= 1000L) {
                         st.lastAlertFxMs = now;
                         Location fx = b.getLocation().add(0.5, 0.95, 0.5);
-                        b.getWorld().playSound(fx, Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.85f, 1.2f);
-                        b.getWorld().spawnParticle(Particle.FLAME, fx, 6, 0.22, 0.08, 0.22, 0.01);
+                        b.getWorld().playSound(fx, Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.9f, 1.3f);
+                        b.getWorld().spawnParticle(Particle.FLAME, fx, 8, 0.22, 0.08, 0.22, 0.01);
                     }
                     updateHolo(st, ready, inCauldron, hint);
                 }
@@ -123,7 +123,7 @@ public final class CauldronStirManager implements Listener {
                 var hint = RecipeHintMatcher.findBestMatch(plugin, items);
                 if (hint != null && hint.complete() && st.seconds >= hint.cookSeconds()) {
                     e.setCancelled(true);
-                    ItemStack drink = DrinkItemFactory.createDrinkItem(plugin, hint.drinkId());
+                    ItemStack drink = DrinkItemFactory.createDrinkItem(plugin, hint.drinkId(), st.stirs);
                     if (drink != null) {
                         hand.setAmount(hand.getAmount() - 1);
                         e.getPlayer().getInventory().addItem(drink);
