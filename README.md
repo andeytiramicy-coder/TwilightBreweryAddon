@@ -15,6 +15,8 @@ TwilightBreweryAddon/
 │       │               ├── minigame/
 │       │               │   ├── BrewMinigameListener.java
 │       │               │   └── BrewMinigameManager.java
+│       │               ├── recipes/
+│       │               │   └── CustomDrinkRegistry.java
 │       │               └── TwilightBreweryPlugin.java
 │       └── resources/
 │           ├── config.yml
