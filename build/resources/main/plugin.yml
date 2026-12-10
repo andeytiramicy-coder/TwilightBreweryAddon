@@ -1,0 +1,22 @@
+name: TwilightBreweryAddon
+version: 1.0.0
+main: ru.twilightfox.brewery.TwilightBreweryPlugin
+api-version: "1.21"
+depend: [BreweryX]
+softdepend: [ItemsAdder]
+authors: [TwilightFox]
+description: Аддон BreweryX с интерактивной мини-игрой варки и кастомными напитками
+
+commands:
+  twbrew:
+    description: Управление аддоном TwilightBreweryAddon
+    usage: /twbrew <reload|play>
+    permission: twilightbrewery.admin
+
+permissions:
+  twilightbrewery.admin:
+    description: Доступ к админ-командам аддона
+    default: op
+  twilightbrewery.minigame:
+    description: Доступ к интерактивной мини-игре варки
+    default: true

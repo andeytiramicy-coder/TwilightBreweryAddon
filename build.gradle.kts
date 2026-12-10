@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     java
 }
 
@@ -13,15 +13,12 @@ java {
 
 repositories {
     mavenCentral()
-    maven("https://papermc.io")
-    maven("https://jitpack.io")
-    maven("https://devs.beer")
+    maven("https://repo.papermc.io/repository/maven-public/")
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
-    compileOnly("com.github.BreweryTeam:BreweryX:3.4.12")
-    compileOnly("dev.lone:api-itemsadder:4.0.10")
+    compileOnly(fileTree("ready_plugins") { include("*.jar") })
 }
 
 tasks.withType<JavaCompile> {

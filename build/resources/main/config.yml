@@ -1,0 +1,61 @@
+minigame:
+  enabled: true
+  gui-title: "<dark_purple>⚗ Помешивание варева</dark_purple>"
+  tick-interval-ticks: 3
+  green-zone-slots: [12, 13, 14]
+  yellow-zone-slots: [11, 15]
+  perfect-quality-bonus: 3
+  good-quality-bonus: 1
+  fail-quality-penalty: 2
+  cooldown-seconds: 15
+
+custom-drinks:
+  twilight_nectar:
+    name: "Сумеречный нектар"
+    color: "DARK_PURPLE"
+    difficulty: 6
+    cooking-time: 8
+    distill-runs: 2
+    alcohol: 28
+    ingredients:
+      - "itemsadder:twilightfox:moon_berry/3"
+      - "GLOW_BERRIES/2"
+      - "HONEY_BOTTLE/1"
+    effects:
+      - "NIGHT_VISION/1/120"
+      - "SPEED/1/60"
+    lore:
+      - "&7Редкий напиток из лунных ягод."
+      - "&5Дарует зрение в темноте."
+
+  fox_fire_whiskey:
+    name: "Огненный виски Лиса"
+    color: "GOLD"
+    difficulty: 8
+    cooking-time: 12
+    distill-runs: 3
+    alcohol: 45
+    ingredients:
+      - "itemsadder:twilightfox:ember_root/2"
+      - "WHEAT/5"
+      - "BLAZE_POWDER/1"
+    effects:
+      - "FIRE_RESISTANCE/1/180"
+      - "INCREASE_DAMAGE/1/45"
+    lore:
+      - "&6Обжигающий напиток северных кузнецов."
+
+  mist_cider:
+    name: "Туманный сидр"
+    color: "AQUA"
+    difficulty: 4
+    cooking-time: 5
+    distill-runs: 1
+    alcohol: 16
+    ingredients:
+      - "APPLE/6"
+      - "itemsadder:twilightfox:silver_leaf/1"
+    effects:
+      - "REGENERATION/1/30"
+    lore:
+      - "&bЛёгкий освежающий сидр с травами."
