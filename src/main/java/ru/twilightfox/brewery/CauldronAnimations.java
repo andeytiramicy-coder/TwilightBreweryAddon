@@ -12,6 +12,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
@@ -178,37 +179,32 @@ public final class CauldronAnimations {
             public void run() {
                 if (tick++ >= 28 || !stick.isValid()) {
                     if (stick.isValid()) stick.remove();
-                    st.stirring = false;
-                    st.stirs++;
-                    Component msg = Component.text("[TwilightBrewery] ", ACCENT_COLOR)
-                            .append(Component.text("Варево перемешано (" + st.stirs + "/3)!", NamedTextColor.GREEN))
-                            .decoration(TextDecoration.ITALIC, false);
-                    p.sendMessage(msg);
                     cancel();
                     return;
                 }
-                double ang = tick * 0.45;
-                stick.teleport(center.clone().add(Math.cos(ang) * 0.22, 0, Math.sin(ang) * 0.22));
+                double angle = tick * 0.45;
+                Location target = center.clone().add(Math.cos(angle) * 0.22, Math.sin(tick * 0.2) * 0.04, Math.sin(angle) * 0.22);
+                stick.teleport(target);
                 stick.setTransformation(new Transformation(
                         new Vector3f(),
-                        new AxisAngle4f(0.35f, (float) Math.sin(ang), 0f, (float) Math.cos(ang)),
-                        new Vector3f(0.75f),
+                        new AxisAngle4f((float) angle, 0f, 1f, 0.35f),
+                        new Vector3f(0.55f),
                         new AxisAngle4f()
                 ));
-                b.getWorld().spawnParticle(Particle.SPLASH, center.clone().subtract(0, 0.15, 0), 3, 0.12, 0.02, 0.12, 0.01);
+                b.getWorld().spawnParticle(Particle.SPLASH, target, 3, 0.08, 0.05, 0.08, 0.02);
             }
         }.runTaskTimer(plugin, 0L, 1L);
     }
 
-    private static void removeDisplays(List<? extends Display> displays) {
-        for (Display d : displays) {
+    private static String blockKey(Block b) {
+        return b.getWorld().getName() + ":" + b.getX() + ":" + b.getY() + ":" + b.getZ();
+    }
+
+    private static void removeDisplays(List<Display> list) {
+        for (Display d : list) {
             if (d != null && d.isValid()) {
                 d.remove();
             }
         }
-    }
-
-    private static String blockKey(Block b) {
-        return b.getWorld().getName() + ":" + b.getX() + ":" + b.getY() + ":" + b.getZ();
     }
 }
