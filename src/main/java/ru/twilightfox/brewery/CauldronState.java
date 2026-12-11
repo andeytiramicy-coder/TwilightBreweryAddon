@@ -17,6 +17,7 @@ public final class CauldronState {
     public int seconds;
     public int stirs;
     public int lastPromptStage;
+    public String selectedDrinkId;
     public long spinUntilMs;
     public boolean stirring;
     public boolean pouring;
