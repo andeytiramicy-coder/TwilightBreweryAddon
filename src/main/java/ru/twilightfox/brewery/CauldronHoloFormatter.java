@@ -26,7 +26,12 @@ public final class CauldronHoloFormatter {
             Map.entry(Material.KELP, "Ламинария"), Map.entry(Material.BREAD, "Хлеб"),
             Map.entry(Material.NETHER_WART, "Нарост Незера"), Map.entry(Material.CRIMSON_FUNGUS, "Багровый гриб"),
             Map.entry(Material.REDSTONE, "Редстоун"), Map.entry(Material.GLOW_INK_SAC, "Свет. чернила"),
-            Map.entry(Material.DARK_OAK_LOG, "Тёмный дуб"), Map.entry(Material.GOLDEN_CARROT, "Золотая морковь")
+            Map.entry(Material.DARK_OAK_LOG, "Тёмный дуб"), Map.entry(Material.GOLDEN_CARROT, "Золотая морковь"),
+            Map.entry(Material.CRYING_OBSIDIAN, "Плачущий обсидиан"), Map.entry(Material.OBSIDIAN, "Обсидиан"),
+            Map.entry(Material.BEETROOT, "Свёкла"), Map.entry(Material.EMERALD, "Изумруд"),
+            Map.entry(Material.FERN, "Папоротник"), Map.entry(Material.GHAST_TEAR, "Слеза гаста"),
+            Map.entry(Material.CACTUS, "Кактус"), Map.entry(Material.CHORUS_FRUIT, "Плод хоруса"),
+            Map.entry(Material.GOLD_NUGGET, "Золотой самородок")
     );
 
     private static final Map<String, String> CUSTOM_RU = Map.of(
@@ -38,8 +43,15 @@ public final class CauldronHoloFormatter {
     private CauldronHoloFormatter() {}
 
     public static Map<String, Integer> collectCauldronItems(Block b, Map<String, Integer> fallback) {
-        Map<String, Integer> items = readFromBrewery(b);
-        return (!items.isEmpty() || fallback == null) ? items : fallback;
+        Map<String, Integer> merged = new LinkedHashMap<>();
+        if (fallback != null && !fallback.isEmpty()) {
+            merged.putAll(fallback);
+        }
+        Map<String, Integer> breweryItems = readFromBrewery(b);
+        for (var e : breweryItems.entrySet()) {
+            merged.merge(e.getKey(), e.getValue(), Math::max);
+        }
+        return merged;
     }
 
     public static String formatIngredientsLine(Map<String, Integer> items) {

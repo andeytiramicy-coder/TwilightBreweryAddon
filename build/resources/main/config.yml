@@ -11,7 +11,128 @@ minigame:
   fail-quality-penalty: 2
   cooldown-seconds: 15
 
+quality-tiers:
+  bad:
+    name: "Плохое"
+    max-stars: 1
+    min-duration-seconds: 5
+    max-duration-seconds: 10
+    alcohol-multiplier: 0.6
+  good:
+    name: "Хорошее"
+    max-stars: 3
+    duration-multiplier: 1.0
+    alcohol-multiplier: 1.0
+  excellent:
+    name: "Отличное"
+    max-stars: 5
+    duration-multiplier: 1.4
+    alcohol-multiplier: 1.25
+
 custom-drinks:
+  lunar_cherry_liqueur:
+    name: "Лунная вишнёвка"
+    color: "DARK_RED"
+    difficulty: 5
+    cooking-time: 7
+    distill-runs: 1
+    alcohol: 25
+    ingredients:
+      - "SWEET_BERRIES/4"
+      - "GLOW_BERRIES/2"
+      - "SUGAR/2"
+    effects:
+      - "REGENERATION/1/35"
+      - "NIGHT_VISION/1/120"
+    lore:
+      - "&cБархатный ягодный ликёр, настоянный под луной."
+
+  obsidian_bourbon:
+    name: "Обсидиановый бурбон"
+    color: "DARK_GRAY"
+    difficulty: 9
+    cooking-time: 13
+    distill-runs: 3
+    alcohol: 52
+    ingredients:
+      - "WHEAT/6"
+      - "CRYING_OBSIDIAN/1"
+      - "BLAZE_POWDER/1"
+    effects:
+      - "DAMAGE_RESISTANCE/2/45"
+      - "FIRE_RESISTANCE/1/180"
+    lore:
+      - "&8Выдержанный крепкий бурбон из глубин."
+
+  emerald_vermouth:
+    name: "Изумрудный вермут"
+    color: "GREEN"
+    difficulty: 6
+    cooking-time: 8
+    distill-runs: 2
+    alcohol: 21
+    ingredients:
+      - "SWEET_BERRIES/3"
+      - "EMERALD/1"
+      - "FERN/2"
+    effects:
+      - "LUCK/2/180"
+      - "HERO_OF_THE_VILLAGE/1/60"
+    lore:
+      - "&aАроматный травяной вермут торговых гильдий."
+
+  celestial_champagne:
+    name: "Небесное игристое"
+    color: "YELLOW"
+    difficulty: 7
+    cooking-time: 9
+    distill-runs: 2
+    alcohol: 17
+    ingredients:
+      - "GLOW_BERRIES/4"
+      - "SUGAR/3"
+      - "GHAST_TEAR/1"
+    effects:
+      - "LEVITATION/1/4"
+      - "SLOW_FALLING/1/90"
+      - "SPEED/1/90"
+    lore:
+      - "&eИскрящееся вино с лёгкостью облаков."
+
+  vulcan_tequila:
+    name: "Вулканическая текила"
+    color: "ORANGE"
+    difficulty: 8
+    cooking-time: 10
+    distill-runs: 2
+    alcohol: 46
+    ingredients:
+      - "CACTUS/5"
+      - "MAGMA_CREAM/1"
+      - "SUGAR/2"
+    effects:
+      - "INCREASE_DAMAGE/1/60"
+      - "SPEED/2/45"
+    lore:
+      - "&6Жгучая текила из пустынных кактусов и магмы."
+
+  astral_tincture:
+    name: "Астральная настойка"
+    color: "DARK_PURPLE"
+    difficulty: 10
+    cooking-time: 14
+    distill-runs: 3
+    alcohol: 38
+    ingredients:
+      - "CHORUS_FRUIT/4"
+      - "AMETHYST_SHARD/2"
+      - "ENDER_PEARL/1"
+    effects:
+      - "NIGHT_VISION/1/240"
+      - "INVISIBILITY/1/60"
+      - "JUMP/2/90"
+    lore:
+      - "&5Мистическая эссенция межмировых странников."
   twilight_nectar:
     name: "Сумеречный нектар"
     color: "DARK_PURPLE"
