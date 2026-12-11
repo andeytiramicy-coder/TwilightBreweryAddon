@@ -53,6 +53,7 @@ TwilightBreweryAddon/
 │       │               ├── CauldronHoloFormatter.java
 │       │               ├── CauldronState.java
 │       │               ├── CauldronStirManager.java
+│       │               ├── CauldronWorldWidget.java
 │       │               ├── DrinkConsumeListener.java
 │       │               ├── DrinkItemFactory.java
 │       │               ├── DrinkSpecialEffects.java
