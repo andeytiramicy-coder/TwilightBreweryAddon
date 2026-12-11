@@ -15,6 +15,7 @@ public final class CauldronState {
     public int seconds;
     public int stirs;
     public int lastPromptStage;
+    public long spinUntilMs;
     public boolean stirring;
     public boolean pouring;
 
