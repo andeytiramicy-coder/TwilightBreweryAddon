@@ -103,11 +103,11 @@ public final class CauldronStirManager implements Listener {
                 Block b = e.getEntity().getLocation().getBlock();
                 if (b.getType() == Material.WATER_CAULDRON && isHeated(b)) {
                     CauldronState st = getOrCreate(b);
-                    st.droppedItems.merge(CauldronHoloFormatter.prettyItemName(stack), stack.getAmount(), Integer::sum);
+                    st.recordIngredient(CauldronHoloFormatter.prettyItemName(stack), stack, stack.getAmount());
                     var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
                     var hint = RecipeHintMatcher.findBestMatch(plugin, items);
                     updateHolo(st, hasAllRecipeIngredients(b) || (hint != null && hint.complete()), items, hint);
-                    CauldronAnimations.updateBrewingOrbit(plugin, b, resolveOrbitStacks(st.droppedItems, stack));
+                    CauldronAnimations.updateBrewingOrbit(plugin, b, new ArrayList<>(st.orbitSamples.values()));
                     cancel();
                 }
             }
@@ -147,7 +147,7 @@ public final class CauldronStirManager implements Listener {
                         msg(e.getPlayer(), "&8[&6TwilightFox&8] &aВы разлили: &6" + hint.drinkName()
                                 + " &7(" + tierLabel + ", &e" + rolledStars + "/5★&7, шанс &d" + successScore + "%&7)");
                     }
-                    st.droppedItems.clear();
+                    st.clearIngredients();
                     st.seconds = 0;
                     st.stirs = 0;
                     b.setType(Material.CAULDRON);
@@ -156,7 +156,7 @@ public final class CauldronStirManager implements Listener {
                     activeCauldrons.remove(key(b));
                     return;
                 }
-                st.droppedItems.clear();
+                st.clearIngredients();
                 CauldronAnimations.clearBrewingOrbit(b);
             }
             return;
