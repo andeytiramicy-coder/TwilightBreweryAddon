@@ -25,6 +25,7 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
     private BrewMinigameManager minigameManager;
     private CustomDrinkRegistry drinkRegistry;
     private CauldronStirManager stirManager;
+    private CauldronWorldWidget worldWidget;
     private boolean itemsAdderEnabled;
 
     @Override
@@ -36,10 +37,12 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
         this.minigameManager = new BrewMinigameManager(this);
         this.drinkRegistry = new CustomDrinkRegistry(this);
         this.stirManager = new CauldronStirManager(this);
+        this.worldWidget = new CauldronWorldWidget(this);
 
         var pm = Bukkit.getPluginManager();
         pm.registerEvents(new BrewMinigameListener(this, minigameManager), this);
         pm.registerEvents(stirManager, this);
+        pm.registerEvents(worldWidget, this);
         pm.registerEvents(new DrinkConsumeListener(this), this);
 
         var cmd = Objects.requireNonNull(getCommand("twbrew"));
@@ -53,6 +56,7 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
     @Override
     public void onDisable() {
         if (minigameManager != null) minigameManager.shutdown();
+        if (worldWidget != null) worldWidget.shutdown();
         if (stirManager != null) stirManager.cleanup();
         CauldronAnimations.cleanupAllDisplays();
     }
@@ -66,6 +70,7 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
     public BrewMinigameManager getMinigameManager() { return minigameManager; }
     public CustomDrinkRegistry getDrinkRegistry() { return drinkRegistry; }
     public CauldronStirManager getStirManager() { return stirManager; }
+    public CauldronWorldWidget getWorldWidget() { return worldWidget; }
     public boolean isItemsAdderEnabled() { return itemsAdderEnabled; }
 
     @Override

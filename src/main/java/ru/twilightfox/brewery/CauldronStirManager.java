@@ -31,6 +31,56 @@ public final class CauldronStirManager implements Listener {
         return b == null ? null : activeCauldrons.get(key(b));
     }
 
+    public CauldronState getOrCreateState(Block b) {
+        return getOrCreate(b);
+    }
+
+    public boolean tryPourDrinkFromMenu(Player player, Block b, CauldronState st) {
+        if (player == null || b == null || st == null || b.getType() != Material.WATER_CAULDRON) return false;
+        var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
+        var hint = RecipeHintMatcher.findBestMatch(plugin, items);
+        if (hint == null || !hint.complete() || st.seconds < hint.cookSeconds()) return false;
+
+        ItemStack bottle = null;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item != null && item.getType() == Material.GLASS_BOTTLE) {
+                bottle = item;
+                break;
+            }
+        }
+        if (bottle == null) {
+            msg(player, "&8[&6TwilightFox&8] &cНужна пустая стеклянная бутылочка в инвентаре!");
+            return false;
+        }
+
+        int miniBonus = plugin.getMinigameManager() != null
+                ? plugin.getMinigameManager().consumeQualityBonus(b.getLocation())
+                : 0;
+        int overcookSec = Math.max(0, st.seconds - hint.cookSeconds());
+        int successScore = Math.max(5, Math.min(100,
+                35 + Math.min(3, st.stirs) * 15 + miniBonus * 6 - (overcookSec / 5) * 4));
+        int rolledStars = DrinkItemFactory.rollStars(successScore);
+        ItemStack drink = DrinkItemFactory.createDrinkItem(plugin, hint.drinkId(), rolledStars, successScore);
+        if (drink != null) {
+            drink.setAmount(1);
+            bottle.setAmount(bottle.getAmount() - 1);
+            var overflow = player.getInventory().addItem(drink);
+            overflow.values().forEach(left -> b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 1.05, 0.5), left));
+            b.getWorld().playSound(b.getLocation().add(0.5, 0.8, 0.5), Sound.ITEM_BOTTLE_FILL, 1.0f, 1.1f);
+            String tierLabel = DrinkItemFactory.resolveTierName(rolledStars);
+            msg(player, "&8[&6TwilightFox&8] &aВы разлили: &6" + hint.drinkName()
+                    + " &7(" + tierLabel + ", &e" + rolledStars + "/5★&7, шанс &d" + successScore + "%&7)");
+        }
+        st.clearIngredients();
+        st.seconds = 0;
+        st.stirs = 0;
+        b.setType(Material.CAULDRON);
+        CauldronAnimations.clearBrewingOrbit(b);
+        removeHolo(st);
+        activeCauldrons.remove(key(b));
+        return true;
+    }
+
     private void startTimerLoop() {
         new BukkitRunnable() {
             @Override
@@ -120,7 +170,14 @@ public final class CauldronStirManager implements Listener {
         Block b = e.getClickedBlock();
         if (b == null || b.getType() != Material.WATER_CAULDRON) return;
         ItemStack hand = e.getItem();
-        if (hand == null) return;
+        if (hand == null || hand.getType().isAir()) {
+            if (isHeated(b) && plugin.getWorldWidget() != null) {
+                e.setCancelled(true);
+                e.getPlayer().swingMainHand();
+                plugin.getWorldWidget().openOrToggle(e.getPlayer(), b);
+            }
+            return;
+        }
         Material type = hand.getType();
         if (type == Material.GLASS_BOTTLE) {
             CauldronState st = activeCauldrons.get(key(b));
