@@ -119,22 +119,35 @@ public final class BrewMinigameManager {
         int delta;
         if (greenSlots.contains(slot)) {
             delta = perfectBonus;
-            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.4f);
-            player.sendMessage(Component.text("Идеально! Температура поймана (+%d к качеству).".formatted(delta), NamedTextColor.GREEN));
         } else if (yellowSlots.contains(slot)) {
             delta = goodBonus;
-            player.playSound(player.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, 1.0f, 1.1f);
-            player.sendMessage(Component.text("Неплохо! Варево перемешано (+%d к качеству).".formatted(delta), NamedTextColor.YELLOW));
         } else {
             delta = -failPenalty;
-            player.playSound(player.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 0.8f, 0.8f);
-            player.sendMessage(Component.text("Перегрев! Качество снижено (%d).".formatted(delta), NamedTextColor.RED));
         }
 
+        int totalBonus = 0;
         if (s.cauldronLoc != null) {
             String key = locKey(s.cauldronLoc);
-            int total = Math.max(-5, Math.min(10, pendingQualityBonus.getOrDefault(key, 0) + delta));
-            pendingQualityBonus.put(key, total);
+            totalBonus = Math.max(-5, Math.min(10, pendingQualityBonus.getOrDefault(key, 0) + delta));
+            pendingQualityBonus.put(key, totalBonus);
+        }
+
+        String bonusText = s.cauldronLoc != null ? " | Накоплено в котле: %+d".formatted(totalBonus) : "";
+        if (greenSlots.contains(slot)) {
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.4f);
+            Component msg = Component.text("⚗ Идеально! Температура поймана (%+d к качеству%s)".formatted(delta, bonusText), NamedTextColor.GREEN);
+            player.sendActionBar(msg);
+            player.sendMessage(msg);
+        } else if (yellowSlots.contains(slot)) {
+            player.playSound(player.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, 1.0f, 1.1f);
+            Component msg = Component.text("⚗ Неплохо! Варево перемешано (%+d к качеству%s)".formatted(delta, bonusText), NamedTextColor.YELLOW);
+            player.sendActionBar(msg);
+            player.sendMessage(msg);
+        } else {
+            player.playSound(player.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 0.8f, 0.8f);
+            Component msg = Component.text("⚗ Перегрев! Качество снижено (%d%s)".formatted(delta, bonusText), NamedTextColor.RED);
+            player.sendActionBar(msg);
+            player.sendMessage(msg);
         }
 
         cooldowns.put(player.getUniqueId(), System.currentTimeMillis() + cooldownMillis);
