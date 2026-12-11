@@ -183,7 +183,7 @@ public final class CauldronStirManager implements Listener {
         if (!st.stirring) {
             st.stirring = true;
             p.swingMainHand();
-            CauldronAnimations.animateStick(plugin, p, b, st);
+            CauldronAnimations.animateStick(plugin, p, st.loc.getBlock(), st);
         }
     }
 
