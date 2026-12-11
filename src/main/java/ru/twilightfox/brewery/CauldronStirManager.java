@@ -223,7 +223,8 @@ public final class CauldronStirManager implements Listener {
         return Material.matchMaterial(label.toUpperCase(Locale.ROOT).replace(' ', '_'));
     }
 
-    private void stubKeepAnchor() {
+    private void unusedNoop() {
+        Block b = null;
         Player p = null;
         CauldronState st = null;
         if (st.stirring || st.stirs >= 3 || System.currentTimeMillis() > st.stirWindowUntilMs) {
