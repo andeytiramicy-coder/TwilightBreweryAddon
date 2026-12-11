@@ -125,14 +125,23 @@ public final class CauldronStirManager implements Listener {
                 var hint = RecipeHintMatcher.findBestMatch(plugin, items);
                 if (hint != null && hint.complete() && st.seconds >= hint.cookSeconds()) {
                     e.setCancelled(true);
-                    ItemStack drink = DrinkItemFactory.createDrinkItem(plugin, hint.drinkId(), st.stirs);
+                    int miniBonus = plugin.getMinigameManager() != null
+                            ? plugin.getMinigameManager().consumeQualityBonus(b.getLocation())
+                            : 0;
+                    int overcookSec = Math.max(0, st.seconds - hint.cookSeconds());
+                    int successScore = Math.max(5, Math.min(100,
+                            35 + Math.min(3, st.stirs) * 15 + miniBonus * 6 - (overcookSec / 5) * 4));
+                    int rolledStars = DrinkItemFactory.rollStars(successScore);
+                    ItemStack drink = DrinkItemFactory.createDrinkItem(plugin, hint.drinkId(), rolledStars, successScore);
                     if (drink != null) {
                         drink.setAmount(1);
                         hand.setAmount(hand.getAmount() - 1);
                         var overflow = e.getPlayer().getInventory().addItem(drink);
                         overflow.values().forEach(left -> b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 1.05, 0.5), left));
                         b.getWorld().playSound(b.getLocation().add(0.5, 0.8, 0.5), Sound.ITEM_BOTTLE_FILL, 1.0f, 1.1f);
-                        msg(e.getPlayer(), "&8[&6TwilightFox&8] &aВы разлили ровно 1 склянку: &6" + hint.drinkName());
+                        String tierLabel = DrinkItemFactory.resolveTierName(rolledStars);
+                        msg(e.getPlayer(), "&8[&6TwilightFox&8] &aВы разлили: &6" + hint.drinkName()
+                                + " &7(" + tierLabel + ", &e" + rolledStars + "/5★&7, шанс &d" + successScore + "%&7)");
                     }
                     st.droppedItems.clear();
                     st.seconds = 0;
@@ -156,6 +165,10 @@ public final class CauldronStirManager implements Listener {
                 CauldronAnimations.animatePourJars(plugin, b, st);
             }
             return;
+        }
+        if (type == Material.STICK && isHeated(b)) {
+            CauldronState st = getOrCreate(b);
+            st.spinUntilMs = System.currentTimeMillis() + 2_200L;
         }
         if (type != Material.STICK) {
             if (isHeated(b) && type.isItem() && type != Material.WATER_BUCKET && type != Material.BUCKET) {
