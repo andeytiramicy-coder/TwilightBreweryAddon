@@ -1,0 +1,348 @@
+test-fast-cook-seconds: 10
+
+minigame:
+  enabled: true
+  gui-title: "<dark_purple>⚗ Помешивание варева</dark_purple>"
+  tick-interval-ticks: 3
+  green-zone-slots: [12, 13, 14]
+  yellow-zone-slots: [11, 15]
+  perfect-quality-bonus: 3
+  good-quality-bonus: 1
+  fail-quality-penalty: 2
+  cooldown-seconds: 15
+
+custom-drinks:
+  twilight_nectar:
+    name: "Сумеречный нектар"
+    color: "DARK_PURPLE"
+    difficulty: 6
+    cooking-time: 8
+    distill-runs: 2
+    alcohol: 28
+    ingredients:
+      - "GLOW_BERRIES/3"
+      - "HONEY_BOTTLE/1"
+    effects:
+      - "NIGHT_VISION/1/120"
+      - "SPEED/1/60"
+    lore:
+      - "&7Редкий напиток из светящихся ягод."
+      - "&5Дарует зрение в темноте."
+
+  fox_fire_whiskey:
+    name: "Огненный виски Лиса"
+    color: "GOLD"
+    difficulty: 8
+    cooking-time: 12
+    distill-runs: 3
+    alcohol: 45
+    ingredients:
+      - "BEETROOT/2"
+      - "WHEAT/5"
+      - "BLAZE_POWDER/1"
+    effects:
+      - "FIRE_RESISTANCE/1/180"
+      - "INCREASE_DAMAGE/1/45"
+    lore:
+      - "&6Обжигающий напиток северных кузнецов."
+
+  mist_cider:
+    name: "Туманный сидр"
+    color: "AQUA"
+    difficulty: 4
+    cooking-time: 5
+    distill-runs: 1
+    alcohol: 16
+    ingredients:
+      - "APPLE/6"
+      - "KELP/1"
+    effects:
+      - "REGENERATION/1/30"
+    lore:
+      - "&bЛёгкий освежающий сидр с травами."
+
+  amber_ale:
+    name: "Янтарный эль"
+    color: "YELLOW"
+    difficulty: 3
+    cooking-time: 4
+    distill-runs: 0
+    alcohol: 12
+    ingredients:
+      - "WHEAT/4"
+      - "HONEYCOMB/1"
+    effects:
+      - "FAST_DIGGING/1/90"
+    lore:
+      - "&eКлассический пенный эль таверны."
+
+  dwarf_stout:
+    name: "Гномий стаут"
+    color: "DARK_GRAY"
+    difficulty: 5
+    cooking-time: 7
+    distill-runs: 1
+    alcohol: 22
+    ingredients:
+      - "WHEAT/6"
+      - "COCOA_BEANS/2"
+      - "COAL/1"
+    effects:
+      - "DAMAGE_RESISTANCE/1/60"
+      - "SLOW/1/20"
+    lore:
+      - "&8Густой тёмный напиток подгорных мастеров."
+
+  honey_kvass:
+    name: "Боярский квас"
+    color: "ORANGE"
+    difficulty: 2
+    cooking-time: 3
+    distill-runs: 0
+    alcohol: 6
+    ingredients:
+      - "BREAD/2"
+      - "SUGAR/2"
+      - "HONEY_BOTTLE/1"
+    effects:
+      - "SATURATION/1/15"
+      - "SPEED/1/45"
+    lore:
+      - "&6Бодрящий домашний квас на меду."
+
+  dragon_breath_rum:
+    name: "Ром дыхания дракона"
+    color: "DARK_RED"
+    difficulty: 9
+    cooking-time: 14
+    distill-runs: 3
+    alcohol: 55
+    ingredients:
+      - "SUGAR_CANE/6"
+      - "DRAGON_BREATH/1"
+      - "MAGMA_CREAM/1"
+    effects:
+      - "INCREASE_DAMAGE/2/60"
+      - "FIRE_RESISTANCE/1/120"
+    lore:
+      - "&cКрепчайший ром с жаром Энда."
+
+  shadow_absinthe:
+    name: "Теневой абсент"
+    color: "DARK_GREEN"
+    difficulty: 8
+    cooking-time: 10
+    distill-runs: 2
+    alcohol: 50
+    ingredients:
+      - "FERMENTED_SPIDER_EYE/1"
+      - "SUGAR/3"
+      - "ENDER_PEARL/1"
+    effects:
+      - "INVISIBILITY/1/45"
+      - "SPEED/2/45"
+    lore:
+      - "&2Изумрудный настой ночных разведчиков."
+
+  frost_berry_liqueur:
+    name: "Морозный ликёр"
+    color: "BLUE"
+    difficulty: 5
+    cooking-time: 6
+    distill-runs: 1
+    alcohol: 24
+    ingredients:
+      - "SWEET_BERRIES/5"
+      - "PACKED_ICE/1"
+      - "SUGAR/2"
+    effects:
+      - "WATER_BREATHING/1/150"
+      - "FIRE_RESISTANCE/1/90"
+    lore:
+      - "&bЛедяной ягодный ликёр северных гор."
+
+  silver_mead:
+    name: "Серебряный мёд"
+    color: "WHITE"
+    difficulty: 4
+    cooking-time: 6
+    distill-runs: 1
+    alcohol: 18
+    ingredients:
+      - "HONEY_BOTTLE/2"
+      - "GLOWSTONE_DUST/1"
+    effects:
+      - "LUCK/1/180"
+      - "REGENERATION/1/25"
+    lore:
+      - "&fИскрящийся медовый напиток удачи."
+
+  elven_dew_wine:
+    name: "Вино эльфийской росы"
+    color: "LIGHT_PURPLE"
+    difficulty: 6
+    cooking-time: 9
+    distill-runs: 1
+    alcohol: 20
+    ingredients:
+      - "SWEET_BERRIES/4"
+      - "PINK_PETALS/3"
+      - "GLOW_BERRIES/2"
+    effects:
+      - "JUMP/2/90"
+      - "SLOW_FALLING/1/60"
+    lore:
+      - "&dЛёгкое цветочное вино лесных эльфов."
+
+  ember_mulled_wine:
+    name: "Пряный глинтвейн"
+    color: "RED"
+    difficulty: 4
+    cooking-time: 5
+    distill-runs: 0
+    alcohol: 15
+    ingredients:
+      - "SWEET_BERRIES/4"
+      - "APPLE/2"
+      - "BLAZE_POWDER/1"
+    effects:
+      - "REGENERATION/1/40"
+      - "ABSORPTION/1/90"
+    lore:
+      - "&cГорячее вино со специями у камина."
+
+  abyssal_vodka:
+    name: "Бездна-водка"
+    color: "DARK_AQUA"
+    difficulty: 7
+    cooking-time: 10
+    distill-runs: 3
+    alcohol: 42
+    ingredients:
+      - "POTATO/6"
+      - "PRISMARINE_CRYSTALS/1"
+      - "KELP/2"
+    effects:
+      - "DOLPHINS_GRACE/1/90"
+      - "WATER_BREATHING/1/180"
+    lore:
+      - "&3Кристально чистый напиток морских глубин."
+
+  twilight_royal_elixir:
+    name: "Королевский эликсир Сумерек"
+    color: "LIGHT_PURPLE"
+    difficulty: 10
+    cooking-time: 15
+    distill-runs: 3
+    alcohol: 35
+    ingredients:
+      - "GOLDEN_APPLE/1"
+      - "AMETHYST_SHARD/2"
+      - "GLOW_BERRIES/3"
+    effects:
+      - "REGENERATION/2/45"
+      - "ABSORPTION/2/120"
+      - "SPEED/1/90"
+    lore:
+      - "&5Легендарный эликсир двора Сумеречного Лиса."
+
+  forest_moss_balm:
+    name: "Лесной бальзам"
+    color: "GREEN"
+    difficulty: 5
+    cooking-time: 7
+    distill-runs: 1
+    alcohol: 30
+    ingredients:
+      - "MOSS_BLOCK/2"
+      - "BROWN_MUSHROOM/3"
+      - "HONEY_BOTTLE/1"
+    effects:
+      - "HEALTH_BOOST/1/120"
+      - "REGENERATION/1/30"
+    lore:
+      - "&aЦелебная настойка на лесных травах и мхе."
+
+  phantom_moonshine:
+    name: "Фантомный первач"
+    color: "AQUA"
+    difficulty: 7
+    cooking-time: 9
+    distill-runs: 2
+    alcohol: 48
+    ingredients:
+      - "POTATO/5"
+      - "PHANTOM_MEMBRANE/1"
+      - "SUGAR/2"
+    effects:
+      - "SLOW_FALLING/1/120"
+      - "NIGHT_VISION/1/120"
+    lore:
+      - "&bПрозрачный самогон ночных охотников."
+
+  nether_crimson_brandy:
+    name: "Багровый бренди"
+    color: "DARK_RED"
+    difficulty: 7
+    cooking-time: 11
+    distill-runs: 2
+    alcohol: 40
+    ingredients:
+      - "NETHER_WART/3"
+      - "CRIMSON_FUNGUS/2"
+      - "GOLD_NUGGET/2"
+    effects:
+      - "FIRE_RESISTANCE/1/240"
+      - "SPEED/1/60"
+    lore:
+      - "&4Терпкий бренди из багровых лесов Незера."
+
+  golden_carrot_schnapps:
+    name: "Золотой шнапс"
+    color: "GOLD"
+    difficulty: 5
+    cooking-time: 6
+    distill-runs: 2
+    alcohol: 36
+    ingredients:
+      - "GOLDEN_CARROT/2"
+      - "WHEAT/3"
+    effects:
+      - "NIGHT_VISION/1/180"
+      - "SATURATION/1/20"
+    lore:
+      - "&6Крепкий шнапс для зорких следопытов."
+
+  redstone_energy_tonic:
+    name: "Редстоун-тоник"
+    color: "RED"
+    difficulty: 6
+    cooking-time: 6
+    distill-runs: 1
+    alcohol: 14
+    ingredients:
+      - "REDSTONE/2"
+      - "SUGAR/3"
+      - "APPLE/2"
+    effects:
+      - "FAST_DIGGING/2/90"
+      - "SPEED/2/60"
+    lore:
+      - "&cБодрящий энергетик инженеров и шахтёров."
+
+  ink_pirate_grog:
+    name: "Пиратский грог"
+    color: "DARK_GRAY"
+    difficulty: 4
+    cooking-time: 5
+    distill-runs: 1
+    alcohol: 26
+    ingredients:
+      - "SUGAR_CANE/4"
+      - "GLOW_INK_SAC/1"
+      - "SWEET_BERRIES/2"
+    effects:
+      - "NIGHT_VISION/1/90"
+      - "WATER_BREATHING/1/90"
+    lore:
+      - "&8Морской грог капитанов бухты."
