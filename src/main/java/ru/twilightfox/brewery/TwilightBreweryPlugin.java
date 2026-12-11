@@ -85,34 +85,45 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
             return true;
         }
 
-        if (args[0].equalsIgnoreCase("book") && sender instanceof Player player) {
-            player.getInventory().addItem(BrewBookFactory.createRecipeBook(this));
-            player.sendMessage(Component.text("Выдана книга рецептов Пивовара!", NamedTextColor.GOLD));
+        var accent = net.kyori.adventure.text.format.TextColor.fromHexString("#C227F5");
+        var prefix = Component.text("[TwilightBrewery] ", accent).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false);
+
+        if (args[0].equalsIgnoreCase("book")) {
+            Player target = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : (sender instanceof Player p ? p : null);
+            if (target == null) { sender.sendMessage(prefix.append(Component.text("Игрок не найден.", NamedTextColor.RED))); return true; }
+            giveSafely(target, BrewBookFactory.createRecipeBook(this));
+            sender.sendMessage(prefix.append(Component.text("Книга выдана: " + target.getName(), NamedTextColor.GRAY)));
             return true;
         }
 
-        if (args[0].equalsIgnoreCase("give") && sender instanceof Player player) {
+        if (args[0].equalsIgnoreCase("give")) {
+            if (!sender.hasPermission("twilightbrewery.admin")) { sender.sendMessage(prefix.append(Component.text("Нет прав.", NamedTextColor.RED))); return true; }
+            Player target = args.length >= 2 ? Bukkit.getPlayerExact(args[1]) : null;
+            String itemId = target != null && args.length >= 3 ? args[2] : (sender instanceof Player && args.length == 2 ? args[1] : null);
+            int amtIdx = target != null ? 3 : 2;
+            if (target == null && sender instanceof Player self && args.length >= 2) target = self;
+            if (target == null || itemId == null) { sender.sendMessage(prefix.append(Component.text("Использование: /twbrew give <игрок> <id|book|kit> [кол-во]", NamedTextColor.YELLOW))); return true; }
+            int amount = 1;
+            if (args.length > amtIdx) { try { amount = Math.max(1, Math.min(64, Integer.parseInt(args[amtIdx]))); } catch (NumberFormatException ignored) {} }
+            if (itemId.equalsIgnoreCase("kit")) { giveTestKit(target); return true; }
+            ItemStack item = itemId.equalsIgnoreCase("book") ? BrewBookFactory.createRecipeBook(this) : DrinkItemFactory.createDrinkItem(this, itemId);
+            if (item == null) { sender.sendMessage(prefix.append(Component.text("Неизвестный предмет: " + itemId, NamedTextColor.RED))); return true; }
+            for (int i = 0; i < amount; i++) giveSafely(target, item.clone());
+            sender.sendMessage(prefix.append(Component.text("Выдано " + itemId + " x" + amount + " -> " + target.getName(), NamedTextColor.GRAY)));
+            return true;
+        }
+
+        if (args[0].equalsIgnoreCase("kit")) {
             if (!sender.hasPermission("twilightbrewery.admin")) {
                 sender.sendMessage(Component.text("Нет прав на выполнение команды.", NamedTextColor.RED));
                 return true;
             }
-            String id = args.length > 1 ? args[1] : "";
-            ItemStack drink = DrinkItemFactory.createDrinkItem(this, id);
-            if (drink == null) {
-                sender.sendMessage(Component.text("Неизвестный напиток! Используй Tab для выбора.", NamedTextColor.RED));
+            Player target = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : (sender instanceof Player p ? p : null);
+            if (target == null) {
+                sender.sendMessage(Component.text("Укажите онлайн-игрока: /twbrew kit <игрок>", NamedTextColor.RED));
                 return true;
             }
-            player.getInventory().addItem(drink);
-            player.sendMessage(Component.text("Выдан напиток: " + id, NamedTextColor.GREEN));
-            return true;
-        }
-
-        if (args[0].equalsIgnoreCase("kit") && sender instanceof Player player) {
-            if (!sender.hasPermission("twilightbrewery.admin")) {
-                sender.sendMessage(Component.text("Нет прав на выполнение команды.", NamedTextColor.RED));
-                return true;
-            }
-            giveTestKit(player);
+            giveTestKit(target);
             return true;
         }
 
@@ -120,50 +131,49 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
         return true;
     }
 
+    private void giveSafely(Player p, ItemStack item) {
+        p.getInventory().addItem(item).values().forEach(d -> p.getWorld().dropItemNaturally(p.getLocation(), d));
+    }
+
     private void giveTestKit(Player player) {
+        var accent = net.kyori.adventure.text.format.TextColor.fromHexString("#C227F5");
+        var prefix = Component.text("[TwilightBrewery] ", accent).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false);
         ItemStack spoon = new ItemStack(Material.STICK);
         var meta = spoon.getItemMeta();
         if (meta != null) {
-            meta.displayName(Component.text("Половник пивовара", NamedTextColor.GOLD));
+            meta.displayName(Component.text("Половник пивовара", accent).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
             spoon.setItemMeta(meta);
         }
-
-        player.getInventory().addItem(
-                BrewBookFactory.createRecipeBook(this),
-                new ItemStack(Material.CAULDRON),
-                new ItemStack(Material.WATER_BUCKET),
-                new ItemStack(Material.CAMPFIRE),
-                new ItemStack(Material.MAGMA_BLOCK),
-                new ItemStack(Material.FLINT_AND_STEEL),
-                spoon,
-                new ItemStack(Material.HONEY_BOTTLE, 4),
-                new ItemStack(Material.POTION),
-                new ItemStack(Material.CLOCK),
-                new ItemStack(Material.GLASS_BOTTLE, 16),
-                new ItemStack(Material.WHEAT, 16),
-                new ItemStack(Material.APPLE, 16),
-                new ItemStack(Material.GLOW_BERRIES, 16),
-                new ItemStack(Material.BLAZE_POWDER, 8)
-        );
-
+        giveSafely(player, BrewBookFactory.createRecipeBook(this));
+        for (Material m : List.of(Material.CAULDRON, Material.WATER_BUCKET, Material.CAMPFIRE, Material.MAGMA_BLOCK, Material.FLINT_AND_STEEL, Material.POTION, Material.CLOCK)) giveSafely(player, new ItemStack(m));
+        giveSafely(player, spoon);
+        giveSafely(player, new ItemStack(Material.HONEY_BOTTLE, 4));
+        for (Material m : List.of(Material.GLASS_BOTTLE, Material.WHEAT, Material.APPLE, Material.GLOW_BERRIES)) giveSafely(player, new ItemStack(m, 16));
+        giveSafely(player, new ItemStack(Material.BLAZE_POWDER, 8));
         for (String id : List.of("twilight_nectar", "fox_fire_whiskey", "mist_cider")) {
-            ItemStack drink = DrinkItemFactory.createDrinkItem(this, id);
-            if (drink != null) player.getInventory().addItem(drink);
+            ItemStack d = DrinkItemFactory.createDrinkItem(this, id);
+            if (d != null) giveSafely(player, d);
         }
-
-        player.sendMessage(Component.text("Выдан полный тестовый набор пивовара, книга рецептов и 3 напитка!", NamedTextColor.GREEN));
+        player.sendMessage(prefix.append(Component.text("Выдан полный тестовый набор пивовара!", NamedTextColor.GREEN)));
     }
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1) {
-            return List.of("reload", "play", "kit", "book", "give");
+        if (args.length == 1) return List.of("reload", "play", "kit", "book", "give");
+        var list = new java.util.ArrayList<String>();
+        var sec = getConfig().getConfigurationSection("custom-drinks");
+        if (args.length == 2 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("book") || args[0].equalsIgnoreCase("kit"))) {
+            Bukkit.getOnlinePlayers().forEach(p -> list.add(p.getName()));
+            if (args[0].equalsIgnoreCase("give")) { list.addAll(List.of("book", "kit")); if (sec != null) list.addAll(sec.getKeys(false)); }
+            return list;
         }
-        if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
-            var sec = getConfig().getConfigurationSection("custom-drinks");
-            return sec != null ? List.copyOf(sec.getKeys(false)) : List.of();
+        if (args.length == 3 && args[0].equalsIgnoreCase("give")) {
+            list.addAll(List.of("book", "kit"));
+            if (sec != null) list.addAll(sec.getKeys(false));
+            return list;
         }
+        if (args.length == 4 && args[0].equalsIgnoreCase("give")) return List.of("1", "3", "5", "16", "64");
         return List.of();
     }
 }
