@@ -51,3 +51,35 @@ BUILD FAILED in 5s
 1 actionable task: 1 executed
 
 💥 ОШИБКА СБОРКИ (код выхода: 1). Проверь лог выше!
+
+=== [JAR-173116] 2026-12-11 17:31:16 | TwilightBreweryAddon | ГОТОВО ===
+☕ JAVA_HOME: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\
+🚀 Запуск сборки в C:\Projects\TwilightBreweryAddon...
+▶ Команда: C:\Users\User\.gradle\wrapper\dists\gradle-9.8.1-bin\a2l6ltp3k1vth6lwipzm5p2jp\gradle-9.8.1\bin\gradle.bat build --no-daemon
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :jar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+
+[Incubating] Problems report is available at: file:///C:/Projects/TwilightBreweryAddon/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 7s
+3 actionable tasks: 2 executed, 1 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+
+✅ ГОТОВО! Собран плагин: TwilightBreweryAddon-1.0.0.jar
+📦 Скопировано в: C:\Projects\ready_plugins\TwilightBreweryAddon-1.0.0.jar
