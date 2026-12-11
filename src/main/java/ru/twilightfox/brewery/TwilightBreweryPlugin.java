@@ -46,7 +46,7 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
         cmd.setExecutor(this);
         cmd.setTabCompleter(this);
 
-        drinkRegistry.loadAndRegisterAll();
+        Bukkit.getScheduler().runTask(this, () -> drinkRegistry.loadAndRegisterAll());
         getLogger().info("TwilightBreweryAddon включён. ItemsAdder: " + itemsAdderEnabled);
     }
 
