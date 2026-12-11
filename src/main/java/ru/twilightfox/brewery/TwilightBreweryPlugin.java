@@ -54,6 +54,7 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
     public void onDisable() {
         if (minigameManager != null) minigameManager.shutdown();
         if (stirManager != null) stirManager.cleanup();
+        CauldronAnimations.cleanupAllDisplays();
     }
 
     public void reloadAddon() {

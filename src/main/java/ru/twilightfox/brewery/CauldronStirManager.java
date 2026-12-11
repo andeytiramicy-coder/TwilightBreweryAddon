@@ -37,6 +37,7 @@ public final class CauldronStirManager implements Listener {
                     CauldronState st = it.next().getValue();
                     Block b = st.loc.getBlock();
                     if (b.getType() != Material.WATER_CAULDRON) {
+                        CauldronAnimations.clearBrewingOrbit(b);
                         removeHolo(st);
                         it.remove();
                         continue;
@@ -102,6 +103,7 @@ public final class CauldronStirManager implements Listener {
                     var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
                     var hint = RecipeHintMatcher.findBestMatch(plugin, items);
                     updateHolo(st, hasAllRecipeIngredients(b) || (hint != null && hint.complete()), items, hint);
+                    CauldronAnimations.updateBrewingOrbit(plugin, b, resolveOrbitStacks(st.droppedItems, stack));
                     cancel();
                 }
             }
@@ -133,11 +135,13 @@ public final class CauldronStirManager implements Listener {
                     st.droppedItems.clear();
                     st.seconds = 0;
                     st.stirs = 0;
+                    CauldronAnimations.clearBrewingOrbit(b);
                     removeHolo(st);
                     activeCauldrons.remove(key(b));
                     return;
                 }
                 st.droppedItems.clear();
+                CauldronAnimations.clearBrewingOrbit(b);
             }
             return;
         }
@@ -160,6 +164,7 @@ public final class CauldronStirManager implements Listener {
                         var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
                         var hint = RecipeHintMatcher.findBestMatch(plugin, items);
                         updateHolo(st, hasAllRecipeIngredients(b) || (hint != null && hint.complete()), items, hint);
+                        CauldronAnimations.updateBrewingOrbit(plugin, b, resolveOrbitStacks(st.droppedItems, snap));
                     }
                 }, 1L);
             }
@@ -168,6 +173,52 @@ public final class CauldronStirManager implements Listener {
         e.setCancelled(true);
         Player p = e.getPlayer();
         CauldronState st = getOrCreate(b);
+        if (!st.stirring) {
+            st.stirring = true;
+            p.swingMainHand();
+            CauldronAnimations.animateStick(plugin, p, b, st);
+        }
+    }
+
+    private List<ItemStack> resolveOrbitStacks(Map<String, Integer> dropped, ItemStack latest) {
+        List<ItemStack> list = new ArrayList<>();
+        if (latest != null && latest.getType().isItem()) {
+            list.add(latest.clone());
+        }
+        if (dropped != null) {
+            for (String label : dropped.keySet()) {
+                Material mat = matchMaterialByLabel(label);
+                if (mat != null && mat.isItem() && list.stream().noneMatch(i -> i.getType() == mat)) {
+                    list.add(new ItemStack(mat));
+                }
+                if (list.size() >= 6) break;
+            }
+        }
+        return list;
+    }
+
+    private Material matchMaterialByLabel(String label) {
+        if (label == null) return null;
+        String low = label.toLowerCase(Locale.ROOT);
+        if (low.contains("пшениц")) return Material.WHEAT;
+        if (low.contains("золот") && low.contains("яблок")) return Material.GOLDEN_APPLE;
+        if (low.contains("яблок")) return Material.APPLE;
+        if (low.contains("свет") && low.contains("ягод")) return Material.GLOW_BERRIES;
+        if (low.contains("ягод")) return Material.SWEET_BERRIES;
+        if (low.contains("мёд") || low.contains("мед")) return Material.HONEY_BOTTLE;
+        if (low.contains("сот")) return Material.HONEYCOMB;
+        if (low.contains("сахар")) return Material.SUGAR;
+        if (low.contains("огн")) return Material.BLAZE_POWDER;
+        if (low.contains("аметист")) return Material.AMETHYST_SHARD;
+        if (low.contains("гриб")) return Material.BROWN_MUSHROOM;
+        if (low.contains("нарост")) return Material.NETHER_WART;
+        if (low.contains("морков")) return Material.GOLDEN_CARROT;
+        return Material.matchMaterial(label.toUpperCase(Locale.ROOT).replace(' ', '_'));
+    }
+
+    private void stubKeepAnchor() {
+        Player p = null;
+        CauldronState st = null;
         if (st.stirring || st.stirs >= 3 || System.currentTimeMillis() > st.stirWindowUntilMs) {
             msg(p, "&8[&6TwilightFox&8] &cСейчас нельзя перемешать котёл!");
             return;
