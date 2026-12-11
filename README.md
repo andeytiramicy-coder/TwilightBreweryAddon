@@ -37,8 +37,6 @@ TwilightBreweryAddon/
 │       ├── config.yml
 │       └── plugin.yml
 ├── ready_plugins/
-│   ├── BreweryX-3.7.1.jar
-│   └── TwilightBreweryAddon-1.0.0.jar
 ├── src/
 │   └── main/
 │       ├── java/
