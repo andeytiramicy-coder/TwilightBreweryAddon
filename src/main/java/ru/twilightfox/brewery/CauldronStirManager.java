@@ -27,6 +27,10 @@ public final class CauldronStirManager implements Listener {
         startTimerLoop();
     }
 
+    public CauldronState getState(Block b) {
+        return b == null ? null : activeCauldrons.get(key(b));
+    }
+
     private void startTimerLoop() {
         new BukkitRunnable() {
             @Override
