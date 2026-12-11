@@ -155,18 +155,25 @@ public final class CauldronStirManager implements Listener {
             return;
         }
         if (type != Material.STICK) {
-            if (isHeated(b) && type.isItem() && type != Material.WATER_BUCKET) {
+            if (isHeated(b) && type.isItem() && type != Material.WATER_BUCKET && type != Material.BUCKET) {
+                e.setCancelled(true);
+                Player p = e.getPlayer();
                 ItemStack snap = hand.clone();
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    if (hasAllRecipeIngredients(b) || isCauldronActive(b)) {
-                        CauldronState st = getOrCreate(b);
-                        st.droppedItems.merge(CauldronHoloFormatter.prettyItemName(snap), 1, Integer::sum);
-                        var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
-                        var hint = RecipeHintMatcher.findBestMatch(plugin, items);
-                        updateHolo(st, hasAllRecipeIngredients(b) || (hint != null && hint.complete()), items, hint);
-                        CauldronAnimations.updateBrewingOrbit(plugin, b, resolveOrbitStacks(st.droppedItems, snap));
-                    }
-                }, 1L);
+                snap.setAmount(1);
+                if (p.getGameMode() != GameMode.CREATIVE) {
+                    hand.setAmount(hand.getAmount() - 1);
+                }
+                p.swingMainHand();
+                Location fx = b.getLocation().add(0.5, 0.95, 0.5);
+                b.getWorld().playSound(fx, Sound.ENTITY_GENERIC_SPLASH, 0.65f, 1.35f);
+                b.getWorld().spawnParticle(Particle.SPLASH, fx, 8, 0.16, 0.05, 0.16, 0.02);
+
+                CauldronState st = getOrCreate(b);
+                st.droppedItems.merge(CauldronHoloFormatter.prettyItemName(snap), 1, Integer::sum);
+                var items = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
+                var hint = RecipeHintMatcher.findBestMatch(plugin, items);
+                updateHolo(st, hasAllRecipeIngredients(b) || (hint != null && hint.complete()), items, hint);
+                CauldronAnimations.updateBrewingOrbit(plugin, b, resolveOrbitStacks(st.droppedItems, snap));
             }
             return;
         }
