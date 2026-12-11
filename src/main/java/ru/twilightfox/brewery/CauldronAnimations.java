@@ -31,7 +31,7 @@ public final class CauldronAnimations {
 
     public static final String DISPLAY_TAG = "twilight_brewery_display";
     private static final TextColor ACCENT_COLOR = TextColor.fromHexString("#C227F5");
-    private static final Map<String, List<ItemDisplay>> ACTIVE_BREWING_DISPLAYS = new HashMap<>();
+    private static final Map<String, List<Display>> ACTIVE_BREWING_DISPLAYS = new HashMap<>();
 
     private CauldronAnimations() {}
 
@@ -44,9 +44,19 @@ public final class CauldronAnimations {
 
         World world = cauldron.getWorld();
         Location baseCenter = cauldron.getLocation().add(0.5, 1.18, 0.5);
-        List<ItemDisplay> displays = new ArrayList<>();
-        int count = Math.min(ingredients.size(), 6);
+        List<Display> displays = new ArrayList<>();
 
+        BlockDisplay foamCap = world.spawn(cauldron.getLocation().add(0.5, 0.84, 0.5), BlockDisplay.class, bd -> {
+            bd.setBlock(Material.PURPLE_STAINED_GLASS.createBlockData());
+            bd.setPersistent(false);
+            bd.addScoreboardTag(DISPLAY_TAG);
+            bd.setBrightness(new Display.Brightness(15, 15));
+            bd.setTransformation(new Transformation(new Vector3f(-0.34f, 0f, -0.34f), new AxisAngle4f(), new Vector3f(0.68f, 0.08f, 0.68f), new AxisAngle4f()));
+        });
+        displays.add(foamCap);
+
+        List<ItemDisplay> itemDisplays = new ArrayList<>();
+        int count = Math.min(ingredients.size(), 6);
         for (int i = 0; i < count; i++) {
             ItemStack sample = ingredients.get(i).clone();
             sample.setAmount(1);
@@ -55,58 +65,43 @@ public final class CauldronAnimations {
                 d.setBillboard(Display.Billboard.FIXED);
                 d.setPersistent(false);
                 d.addScoreboardTag(DISPLAY_TAG);
-                d.setTransformation(new Transformation(
-                        new Vector3f(),
-                        new AxisAngle4f(),
-                        new Vector3f(0.42f),
-                        new AxisAngle4f()
-                ));
+                d.setBrightness(new Display.Brightness(15, 15));
+                d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(0.28f, 1f, 0f, 0.3f), new Vector3f(0.42f), new AxisAngle4f()));
             });
             displays.add(display);
+            itemDisplays.add(display);
         }
 
         ACTIVE_BREWING_DISPLAYS.put(key, displays);
         new BukkitRunnable() {
             int tick = 0;
-
             @Override
             public void run() {
-                List<ItemDisplay> tracked = ACTIVE_BREWING_DISPLAYS.get(key);
-                if (tracked == null || tracked != displays || cauldron.getType() != Material.CAULDRON && cauldron.getType() != Material.WATER_CAULDRON) {
+                List<Display> tracked = ACTIVE_BREWING_DISPLAYS.get(key);
+                if (tracked == null || tracked != displays || (cauldron.getType() != Material.CAULDRON && cauldron.getType() != Material.WATER_CAULDRON)) {
                     removeDisplays(displays);
                     ACTIVE_BREWING_DISPLAYS.remove(key, displays);
                     cancel();
                     return;
                 }
-
                 tick++;
-                double baseAngle = tick * 0.08;
+                if (foamCap.isValid()) {
+                    float pulse = 0.66f + (float) (Math.sin(tick * 0.18) * 0.04);
+                    float rise = (float) (Math.sin(tick * 0.15) * 0.025);
+                    foamCap.setTransformation(new Transformation(new Vector3f(-pulse / 2f, rise, -pulse / 2f), new AxisAngle4f((float) (tick * 0.04), 0f, 1f, 0f), new Vector3f(pulse, 0.09f, pulse), new AxisAngle4f()));
+                }
+                double baseAngle = tick * 0.09;
                 double radius = count == 1 ? 0.0 : 0.28;
                 float bob = (float) (Math.sin(tick * 0.14) * 0.05);
-
-                for (int i = 0; i < displays.size(); i++) {
-                    ItemDisplay d = displays.get(i);
+                for (int i = 0; i < itemDisplays.size(); i++) {
+                    ItemDisplay d = itemDisplays.get(i);
                     if (!d.isValid()) continue;
-                    double angle = baseAngle + (2.0 * Math.PI * i / displays.size());
-                    Location target = baseCenter.clone().add(Math.cos(angle) * radius, bob, Math.sin(angle) * radius);
-                    d.teleport(target);
-                    d.setTransformation(new Transformation(
-                            new Vector3f(),
-                            new AxisAngle4f((float) (tick * 0.12), 0f, 1f, 0f),
-                            new Vector3f(0.42f),
-                            new AxisAngle4f()
-                    ));
+                    double angle = baseAngle + (2.0 * Math.PI * i / itemDisplays.size());
+                    d.teleport(baseCenter.clone().add(Math.cos(angle) * radius, bob, Math.sin(angle) * radius));
+                    d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f((float) (tick * 0.13), 0.18f, 1f, 0.12f), new Vector3f(0.42f), new AxisAngle4f()));
                 }
-
-                if (tick % 8 == 0) {
-                    world.spawnParticle(
-                            Particle.DUST,
-                            baseCenter.clone().subtract(0, 0.15, 0),
-                            3,
-                            0.18, 0.04, 0.18,
-                            0.0,
-                            new Particle.DustOptions(Color.fromRGB(0xC2, 0x27, 0xF5), 0.9f)
-                    );
+                if (tick % 6 == 0) {
+                    world.spawnParticle(Particle.DUST, baseCenter.clone().subtract(0, 0.18, 0), 4, 0.19, 0.04, 0.19, 0.0, new Particle.DustOptions(Color.fromRGB(0xC2, 0x27, 0xF5), 1.0f));
                 }
             }
         }.runTaskTimer(plugin, 0L, 2L);
@@ -114,8 +109,9 @@ public final class CauldronAnimations {
 
     public static void clearBrewingOrbit(Block cauldron) {
         if (cauldron == null) return;
-        List<ItemDisplay> list = ACTIVE_BREWING_DISPLAYS.remove(blockKey(cauldron));
+        List<Display> list = ACTIVE_BREWING_DISPLAYS.remove(blockKey(cauldron));
         if (list != null) {
+            cauldron.getWorld().spawnParticle(Particle.DUST, cauldron.getLocation().add(0.5, 0.95, 0.5), 14, 0.22, 0.12, 0.22, 0.02, new Particle.DustOptions(Color.fromRGB(0xC2, 0x27, 0xF5), 1.15f));
             removeDisplays(list);
         }
     }
@@ -204,8 +200,8 @@ public final class CauldronAnimations {
         }.runTaskTimer(plugin, 0L, 1L);
     }
 
-    private static void removeDisplays(List<ItemDisplay> displays) {
-        for (ItemDisplay d : displays) {
+    private static void removeDisplays(List<? extends Display> displays) {
+        for (Display d : displays) {
             if (d != null && d.isValid()) {
                 d.remove();
             }
