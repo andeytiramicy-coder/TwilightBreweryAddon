@@ -151,11 +151,35 @@ public final class TwilightBreweryPlugin extends JavaPlugin implements CommandEx
         giveSafely(player, new ItemStack(Material.HONEY_BOTTLE, 4));
         for (Material m : List.of(Material.GLASS_BOTTLE, Material.WHEAT, Material.APPLE, Material.GLOW_BERRIES)) giveSafely(player, new ItemStack(m, 16));
         giveSafely(player, new ItemStack(Material.BLAZE_POWDER, 8));
-        for (String id : List.of("twilight_nectar", "fox_fire_whiskey", "mist_cider")) {
-            ItemStack d = DrinkItemFactory.createDrinkItem(this, id);
-            if (d != null) giveSafely(player, d);
+        giveSafely(player, createTastingShulker(accent));
+        player.sendMessage(prefix.append(Component.text("Выдан набор пивовара и шалкер со всеми напитками!", NamedTextColor.GREEN)));
+    }
+
+    private ItemStack createTastingShulker(net.kyori.adventure.text.format.TextColor accent) {
+        ItemStack boxItem = new ItemStack(Material.PURPLE_SHULKER_BOX);
+        if (boxItem.getItemMeta() instanceof org.bukkit.inventory.meta.BlockStateMeta bsm
+                && bsm.getBlockState() instanceof org.bukkit.block.ShulkerBox shulker) {
+            var inv = shulker.getInventory();
+            inv.addItem(BrewBookFactory.createRecipeBook(this));
+            var sec = getConfig().getConfigurationSection("custom-drinks");
+            if (sec != null) {
+                for (String id : sec.getKeys(false)) {
+                    ItemStack drink = DrinkItemFactory.createDrinkItem(this, id, 3);
+                    if (drink != null) inv.addItem(drink);
+                }
+            }
+            bsm.setBlockState(shulker);
+            bsm.displayName(Component.text("Ящик дегустатора TwilightFox", accent)
+                    .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
+            bsm.lore(List.of(
+                    Component.text("Содержит книгу рецептов и все", NamedTextColor.GRAY)
+                            .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false),
+                    Component.text("кастомные напитки сервера (3★)", NamedTextColor.GRAY)
+                            .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false)
+            ));
+            boxItem.setItemMeta(bsm);
         }
-        player.sendMessage(prefix.append(Component.text("Выдан полный тестовый набор пивовара!", NamedTextColor.GREEN)));
+        return boxItem;
     }
 
     @Override
