@@ -195,3 +195,163 @@ public final class CauldronWorldWidget implements Listener {
 
         ws.panel.text(text);
     }
+
+@EventHandler(priority = EventPriority.HIGH)
+    public void onWidgetClick(PlayerInteractEntityEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        handleButtonHit(e.getPlayer(), e.getRightClicked(), e);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onWidgetAtClick(PlayerInteractAtEntityEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        handleButtonHit(e.getPlayer(), e.getRightClicked(), e);
+    }
+
+    private void handleButtonHit(Player player, Entity clicked, Cancellable event) {
+        HitAction hit = buttonLookup.get(clicked.getUniqueId());
+        if (hit == null) return;
+        event.setCancelled(true);
+        if (!hit.ownerId.equals(player.getUniqueId())) return;
+
+        WidgetSession ws = sessions.get(player.getUniqueId());
+        if (ws == null) return;
+        List<String> keys = getRecipeKeys();
+        if (keys.isEmpty()) return;
+
+        if (hit.type == ButtonType.PREV) {
+            ws.index = (ws.index - 1 + keys.size()) % keys.size();
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.1f);
+            updateVisual(player, ws);
+        } else if (hit.type == ButtonType.NEXT) {
+            ws.index = (ws.index + 1) % keys.size();
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.25f);
+            updateVisual(player, ws);
+        } else if (hit.type == ButtonType.ACTION) {
+            Block b = ws.cauldronLoc.getBlock();
+            CauldronStirManager stirMgr = plugin.getStirManager();
+            if (stirMgr == null || b.getType() != Material.WATER_CAULDRON) return;
+            CauldronState st = stirMgr.getOrCreateState(b);
+            Map<String, Integer> inCauldron = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
+            var hint = RecipeHintMatcher.findBestMatch(plugin, inCauldron);
+            if (hint != null && hint.complete() && st.seconds >= hint.cookSeconds()) {
+                if (stirMgr.tryPourDrinkFromMenu(player, b, st)) {
+                    closeFor(player);
+                }
+                return;
+            }
+            if (tryDepositNextNeeded(player, b, st, keys.get(ws.index))) {
+                updateVisual(player, ws);
+            }
+        }
+    }
+
+    private boolean tryDepositNextNeeded(Player player, Block b, CauldronState st, String drinkId) {
+        ConfigurationSection sub = plugin.getConfig().getConfigurationSection("custom-drinks." + drinkId);
+        if (sub == null) return false;
+        Map<String, Integer> inCauldron = CauldronHoloFormatter.collectCauldronItems(b, st.droppedItems);
+
+        ItemStack mainHand = player.getInventory().getItemInMainHand();
+        for (String line : sub.getStringList("ingredients")) {
+            String[] p = line.split("/");
+            String spec = p[0].trim();
+            int need = p.length > 1 ? parseInt(p[1].trim(), 1) : 1;
+            String label = CauldronHoloFormatter.prettySpecName(spec);
+            int have = inCauldron.getOrDefault(label, 0);
+            if (have >= need) continue;
+
+            if (!mainHand.getType().isAir() && CauldronHoloFormatter.prettyItemName(mainHand).equalsIgnoreCase(label)) {
+                consumeAndAdd(b, st, mainHand, label);
+                return true;
+            }
+            for (ItemStack slotItem : player.getInventory().getStorageContents()) {
+                if (slotItem != null && !slotItem.getType().isAir()
+                        && CauldronHoloFormatter.prettyItemName(slotItem).equalsIgnoreCase(label)) {
+                    consumeAndAdd(b, st, slotItem, label);
+                    return true;
+                }
+            }
+        }
+        player.sendActionBar(Component.text("Нет недостающих ингредиентов для этого рецепта!", NamedTextColor.YELLOW));
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f);
+        return false;
+    }
+
+    private void consumeAndAdd(Block b, CauldronState st, ItemStack source, String label) {
+        ItemStack one = source.clone();
+        one.setAmount(1);
+        source.setAmount(source.getAmount() - 1);
+        st.recordIngredient(label, one, 1);
+
+        Location fx = b.getLocation().add(0.5, 0.95, 0.5);
+        b.getWorld().playSound(fx, Sound.ENTITY_GENERIC_SPLASH, 0.7f, 1.35f);
+        b.getWorld().spawnParticle(Particle.DUST, fx, 10, 0.2, 0.05, 0.2, 0.0,
+                new Particle.DustOptions(Color.fromRGB(0xC2, 0x27, 0xF5), 1.0f));
+        CauldronAnimations.updateBrewingOrbit(plugin, b, new ArrayList<>(st.orbitSamples.values()));
+    }
+
+    public void closeFor(Player player) {
+        if (player == null) return;
+        WidgetSession ws = sessions.remove(player.getUniqueId());
+        if (ws != null) destroySession(ws);
+    }
+
+    private void destroySession(WidgetSession ws) {
+        buttonLookup.remove(ws.prevBtn.getUniqueId());
+        buttonLookup.remove(ws.actBtn.getUniqueId());
+        buttonLookup.remove(ws.nextBtn.getUniqueId());
+        if (ws.panel.isValid()) ws.panel.remove();
+        if (ws.prevBtn.isValid()) ws.prevBtn.remove();
+        if (ws.actBtn.isValid()) ws.actBtn.remove();
+        if (ws.nextBtn.isValid()) ws.nextBtn.remove();
+    }
+
+    public void shutdown() {
+        sessions.values().forEach(this::destroySession);
+        sessions.clear();
+        buttonLookup.clear();
+        for (World w : Bukkit.getWorlds()) {
+            for (Entity e : w.getEntities()) {
+                if (e.getScoreboardTags().contains(WIDGET_TAG)) e.remove();
+            }
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        closeFor(e.getPlayer());
+    }
+
+    private List<String> getRecipeKeys() {
+        ConfigurationSection sec = plugin.getConfig().getConfigurationSection("custom-drinks");
+        return sec == null ? List.of() : new ArrayList<>(sec.getKeys(false));
+    }
+
+    private int parseInt(String s, int def) {
+        try { return Integer.parseInt(s); } catch (NumberFormatException e) { return def; }
+    }
+
+    private enum ButtonType { PREV, ACTION, NEXT }
+    private record HitAction(UUID ownerId, ButtonType type) {}
+
+    private static final class WidgetSession {
+        private final UUID ownerId;
+        private final Location cauldronLoc;
+        private int index;
+        private final TextDisplay panel;
+        private final Interaction prevBtn;
+        private final Interaction actBtn;
+        private final Interaction nextBtn;
+
+        private WidgetSession(UUID ownerId, Location cauldronLoc, int index,
+                              TextDisplay panel, Interaction prevBtn, Interaction actBtn, Interaction nextBtn) {
+            this.ownerId = ownerId;
+            this.cauldronLoc = cauldronLoc;
+            this.index = index;
+            this.panel = panel;
+            this.prevBtn = prevBtn;
+            this.actBtn = actBtn;
+            this.nextBtn = nextBtn;
+        }
+    }
+}
