@@ -1,0 +1,53 @@
+
+=== [JAR-172419] 2026-12-11 17:24:19 | TwilightBreweryAddon | ОШИБКА ===
+☕ JAVA_HOME: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\
+🚀 Запуск сборки в C:\Projects\TwilightBreweryAddon...
+▶ Команда: C:\Users\User\.gradle\wrapper\dists\gradle-9.8.1-bin\a2l6ltp3k1vth6lwipzm5p2jp\gradle-9.8.1\bin\gradle.bat build --no-daemon
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Task :compileJava FAILED
+C:\Projects\TwilightBreweryAddon\src\main\java\ru\twilightfox\brewery\CauldronAnimations.java:49: error: cannot find symbol
+        BlockDisplay foamCap = world.spawn(cauldron.getLocation().add(0.5, 0.84, 0.5), BlockDisplay.class, bd -> {
+        ^
+  symbol:   class BlockDisplay
+  location: class CauldronAnimations
+C:\Projects\TwilightBreweryAddon\src\main\java\ru\twilightfox\brewery\CauldronAnimations.java:49: error: cannot find symbol
+        BlockDisplay foamCap = world.spawn(cauldron.getLocation().add(0.5, 0.84, 0.5), BlockDisplay.class, bd -> {
+                                                                                       ^
+  symbol:   class BlockDisplay
+  location: class CauldronAnimations
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2 errors
+
+[Incubating] Problems report is available at: file:///C:/Projects/TwilightBreweryAddon/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  C:\Projects\TwilightBreweryAddon\src\main\java\ru\twilightfox\brewery\CauldronAnimations.java:49: error: cannot find symbol
+          BlockDisplay foamCap = world.spawn(cauldron.getLocation().add(0.5, 0.84, 0.5), BlockDisplay.class, bd -> {
+          ^
+    symbol:   class BlockDisplay
+    location: class CauldronAnimations
+  C:\Projects\TwilightBreweryAddon\src\main\java\ru\twilightfox\brewery\CauldronAnimations.java:49: error: cannot find symbol
+          BlockDisplay foamCap = world.spawn(cauldron.getLocation().add(0.5, 0.84, 0.5), BlockDisplay.class, bd -> {
+                                                                                         ^
+    symbol:   class BlockDisplay
+    location: class CauldronAnimations
+  Note: Some input files use or override a deprecated API.
+  Note: Recompile with -Xlint:deprecation for details.
+  2 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 5s
+1 actionable task: 1 executed
+
+💥 ОШИБКА СБОРКИ (код выхода: 1). Проверь лог выше!
