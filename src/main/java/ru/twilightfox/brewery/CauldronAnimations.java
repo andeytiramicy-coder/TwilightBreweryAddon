@@ -44,17 +44,8 @@ public final class CauldronAnimations {
         }
 
         World world = cauldron.getWorld();
-        Location baseCenter = cauldron.getLocation().add(0.5, 1.18, 0.5);
+        Location baseCenter = cauldron.getLocation().add(0.5, 0.94, 0.5);
         List<Display> displays = new ArrayList<>();
-
-        BlockDisplay foamCap = world.spawn(cauldron.getLocation().add(0.5, 0.84, 0.5), BlockDisplay.class, bd -> {
-            bd.setBlock(Material.PURPLE_STAINED_GLASS.createBlockData());
-            bd.setPersistent(false);
-            bd.addScoreboardTag(DISPLAY_TAG);
-            bd.setBrightness(new Display.Brightness(15, 15));
-            bd.setTransformation(new Transformation(new Vector3f(-0.34f, 0f, -0.34f), new AxisAngle4f(), new Vector3f(0.68f, 0.08f, 0.68f), new AxisAngle4f()));
-        });
-        displays.add(foamCap);
 
         List<ItemDisplay> itemDisplays = new ArrayList<>();
         int count = Math.min(ingredients.size(), 6);
@@ -67,7 +58,7 @@ public final class CauldronAnimations {
                 d.setPersistent(false);
                 d.addScoreboardTag(DISPLAY_TAG);
                 d.setBrightness(new Display.Brightness(15, 15));
-                d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(0.28f, 1f, 0f, 0.3f), new Vector3f(0.42f), new AxisAngle4f()));
+                d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(1.35f, 1f, 0f, 0.2f), new Vector3f(0.38f), new AxisAngle4f()));
             });
             displays.add(display);
             itemDisplays.add(display);
@@ -76,6 +67,7 @@ public final class CauldronAnimations {
         ACTIVE_BREWING_DISPLAYS.put(key, displays);
         new BukkitRunnable() {
             int tick = 0;
+            double orbitAngle = 0.0;
             @Override
             public void run() {
                 List<Display> tracked = ACTIVE_BREWING_DISPLAYS.get(key);
@@ -86,23 +78,24 @@ public final class CauldronAnimations {
                     return;
                 }
                 tick++;
-                if (foamCap.isValid()) {
-                    float pulse = 0.66f + (float) (Math.sin(tick * 0.18) * 0.04);
-                    float rise = (float) (Math.sin(tick * 0.15) * 0.025);
-                    foamCap.setTransformation(new Transformation(new Vector3f(-pulse / 2f, rise, -pulse / 2f), new AxisAngle4f((float) (tick * 0.04), 0f, 1f, 0f), new Vector3f(pulse, 0.09f, pulse), new AxisAngle4f()));
-                }
-                double baseAngle = tick * 0.09;
-                double radius = count == 1 ? 0.0 : 0.28;
-                float bob = (float) (Math.sin(tick * 0.14) * 0.05);
+                CauldronState st = plugin.getStirManager() != null ? plugin.getStirManager().getState(cauldron) : null;
+                boolean spinning = st != null && (st.stirring || System.currentTimeMillis() < st.spinUntilMs);
+                orbitAngle += spinning ? 0.34 : 0.015;
+                double radius = count == 1 ? (spinning ? 0.14 : 0.04) : (spinning ? 0.26 : 0.21);
                 for (int i = 0; i < itemDisplays.size(); i++) {
                     ItemDisplay d = itemDisplays.get(i);
                     if (!d.isValid()) continue;
-                    double angle = baseAngle + (2.0 * Math.PI * i / itemDisplays.size());
-                    d.teleport(baseCenter.clone().add(Math.cos(angle) * radius, bob, Math.sin(angle) * radius));
-                    d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f((float) (tick * 0.13), 0.18f, 1f, 0.12f), new Vector3f(0.42f), new AxisAngle4f()));
+                    double phase = i * 1.35;
+                    double angle = orbitAngle + (2.0 * Math.PI * i / itemDisplays.size());
+                    double driftX = spinning ? 0.0 : Math.sin(tick * 0.07 + phase) * 0.035;
+                    double driftZ = spinning ? 0.0 : Math.cos(tick * 0.06 + phase) * 0.035;
+                    float bob = (float) (Math.sin(tick * 0.12 + phase) * (spinning ? 0.045 : 0.025));
+                    d.teleport(baseCenter.clone().add(Math.cos(angle) * radius + driftX, bob, Math.sin(angle) * radius + driftZ));
+                    float spinRot = spinning ? (float) (tick * 0.28 + phase) : (float) (Math.sin(tick * 0.05 + phase) * 0.35);
+                    d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(1.38f, 1f, 0f, 0.18f), new Vector3f(0.38f), new AxisAngle4f(spinRot, 0f, 0f, 1f)));
                 }
-                if (tick % 6 == 0) {
-                    world.spawnParticle(Particle.DUST, baseCenter.clone().subtract(0, 0.18, 0), 4, 0.19, 0.04, 0.19, 0.0, new Particle.DustOptions(Color.fromRGB(0xC2, 0x27, 0xF5), 1.0f));
+                if (tick % 4 == 0) {
+                    world.spawnParticle(Particle.DUST, baseCenter.clone().add(0, 0.02, 0), spinning ? 6 : 3, 0.21, 0.03, 0.21, 0.0, new Particle.DustOptions(Color.fromRGB(0xC2, 0x27, 0xF5), spinning ? 1.05f : 0.85f));
                 }
             }
         }.runTaskTimer(plugin, 0L, 2L);

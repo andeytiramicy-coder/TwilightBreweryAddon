@@ -127,14 +127,17 @@ public final class CauldronStirManager implements Listener {
                     e.setCancelled(true);
                     ItemStack drink = DrinkItemFactory.createDrinkItem(plugin, hint.drinkId(), st.stirs);
                     if (drink != null) {
+                        drink.setAmount(1);
                         hand.setAmount(hand.getAmount() - 1);
-                        e.getPlayer().getInventory().addItem(drink);
+                        var overflow = e.getPlayer().getInventory().addItem(drink);
+                        overflow.values().forEach(left -> b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 1.05, 0.5), left));
                         b.getWorld().playSound(b.getLocation().add(0.5, 0.8, 0.5), Sound.ITEM_BOTTLE_FILL, 1.0f, 1.1f);
-                        msg(e.getPlayer(), "&8[&6TwilightFox&8] &aВы разлили: &6" + hint.drinkName());
+                        msg(e.getPlayer(), "&8[&6TwilightFox&8] &aВы разлили ровно 1 склянку: &6" + hint.drinkName());
                     }
                     st.droppedItems.clear();
                     st.seconds = 0;
                     st.stirs = 0;
+                    b.setType(Material.CAULDRON);
                     CauldronAnimations.clearBrewingOrbit(b);
                     removeHolo(st);
                     activeCauldrons.remove(key(b));
